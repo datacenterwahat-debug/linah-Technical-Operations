@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مزارع لينة (LINAH FARMS) — متابعة نسب إنجاز العمليات الفنية</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -82,9 +83,9 @@
           <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
           <span>استيراد إكسل (دمج)</span>
         </button>
-        <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-mint text-brand-dark hover:bg-emerald-100 transition border border-emerald-200">
+        <button id="btnExportExcel" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-mint text-brand-dark hover:bg-emerald-100 transition border border-emerald-200">
           <i data-lucide="download" class="w-4 h-4"></i>
-          <span>تصدير CSV</span>
+          <span>تصدير إكسل</span>
         </button>
         <button id="btnOpenAddOp" type="button" class="admin-only hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-lime text-brand-dark hover:brightness-95 transition shadow-sm">
           <i data-lucide="plus-circle" class="w-4 h-4"></i>
@@ -108,18 +109,25 @@
           <i data-lucide="clipboard-list" class="w-4 h-4"></i>
           <span>السجل الأسبوعي الكامل</span>
         </button>
+        <button type="button" data-tab="admin" class="admin-only hidden nav-tab tab-inactive inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap border border-amber-300 bg-amber-50 text-amber-900">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span>إدارة النظام (أدمن)</span>
+        </button>
       </div>
 
-      <!-- Compact Filter Strip (Visible on Dashboard & Log) -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full lg:w-auto">
-        <select id="deptFilter" aria-label="فلتر الإدارات" class="text-xs sm:text-sm font-bold border border-emerald-200 rounded-xl px-3 py-1.5 bg-brand-surface text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green">
+      <!-- Compact Filter Strip (4 Filters: Dept, Sector, Operation, Week) -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full lg:w-auto">
+        <select id="deptFilter" aria-label="فلتر الإدارات" class="text-xs sm:text-sm font-bold border border-emerald-200 rounded-xl px-2.5 py-1.5 bg-brand-surface text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green">
           <option value="ALL">جميع الإدارات</option>
         </select>
-        <select id="sectorFilter" aria-label="فلتر القطاعات" class="text-xs sm:text-sm font-bold border border-emerald-200 rounded-xl px-3 py-1.5 bg-brand-surface text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green">
+        <select id="sectorFilter" aria-label="فلتر القطاعات" class="text-xs sm:text-sm font-bold border border-emerald-200 rounded-xl px-2.5 py-1.5 bg-brand-surface text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green">
           <option value="ALL">جميع القطاعات</option>
         </select>
-        <select id="opFilter" aria-label="فلتر العمليات" class="text-xs sm:text-sm font-bold border border-emerald-200 rounded-xl px-3 py-1.5 bg-brand-surface text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green">
+        <select id="opFilter" aria-label="فلتر العمليات" class="text-xs sm:text-sm font-bold border border-emerald-200 rounded-xl px-2.5 py-1.5 bg-brand-surface text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green">
           <option value="ALL">جميع العمليات</option>
+        </select>
+        <select id="weekFilter" aria-label="فلتر الأسابيع" class="text-xs sm:text-sm font-bold border border-emerald-200 rounded-xl px-2.5 py-1.5 bg-brand-surface text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green">
+          <option value="ALL">جميع الأسابيع</option>
         </select>
       </div>
     </div>
@@ -426,6 +434,91 @@
       </div>
     </section>
 
+
+    <!-- VIEW 3: DEDICATED ADMIN PANEL (Admin Only) -->
+    <section id="view-admin" class="hidden space-y-6">
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-amber-900">لوحة تحكم الأدمن المتقدمة</h2>
+          <p class="text-xs text-amber-800">إدارة القائمين بالتسجيل، الإدارات، تارجت القطاعات، وتعديل أو حذف أي سجل منفرد بدون مسح باقي البيانات</p>
+        </div>
+        <button type="button" id="btnAdminPullSheet" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-brand-green text-white hover:bg-brand-dark transition">
+          <i data-lucide="cloud-download" class="w-4 h-4"></i>
+          <span>استيراد كل البيانات من Google Sheets</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Manage Employees -->
+        <div class="bg-white rounded-2xl border border-emerald-100 shadow-sm p-5 space-y-4">
+          <h3 class="text-sm sm:text-base font-extrabold text-brand-dark">إدارة القائمين بالتسجيل (الكود والاسم)</h3>
+          <div class="flex flex-wrap gap-2">
+            <input id="adminEmpCode" type="text" placeholder="الكود الوظيفي" class="w-28 border border-emerald-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-brand-green" />
+            <input id="adminEmpName" type="text" placeholder="الاسم الكامل" class="flex-1 min-w-[140px] border border-emerald-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-brand-green" />
+            <button type="button" id="btnAddEmployee" class="px-4 py-2 rounded-xl text-xs font-bold bg-brand-green text-white hover:bg-brand-dark">إضافة</button>
+          </div>
+          <div class="overflow-y-auto max-h-56 border border-emerald-100 rounded-xl">
+            <table class="w-full text-xs text-right">
+              <thead class="bg-brand-mint text-brand-dark sticky top-0">
+                <tr>
+                  <th class="px-3 py-2">الكود</th>
+                  <th class="px-3 py-2">الاسم</th>
+                  <th class="px-3 py-2 text-center">حذف</th>
+                </tr>
+              </thead>
+              <tbody id="adminEmployeesBody" class="divide-y divide-emerald-50"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Manage Departments -->
+        <div class="bg-white rounded-2xl border border-emerald-100 shadow-sm p-5 space-y-4">
+          <h3 class="text-sm sm:text-base font-extrabold text-brand-dark">إدارة الإدارات</h3>
+          <div class="flex gap-2">
+            <input id="adminDeptName" type="text" placeholder="اسم الإدارة الجديدة (مثال: الري والتسميد)" class="flex-1 border border-emerald-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-brand-green" />
+            <button type="button" id="btnAddDept" class="px-4 py-2 rounded-xl text-xs font-bold bg-brand-green text-white hover:bg-brand-dark">إضافة</button>
+          </div>
+          <div class="overflow-y-auto max-h-56 border border-emerald-100 rounded-xl">
+            <table class="w-full text-xs text-right">
+              <thead class="bg-brand-mint text-brand-dark sticky top-0">
+                <tr>
+                  <th class="px-3 py-2">اسم الإدارة</th>
+                  <th class="px-3 py-2 text-center">حذف</th>
+                </tr>
+              </thead>
+              <tbody id="adminDeptsBody" class="divide-y divide-emerald-50"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Manage Sector Targets (Individual Edit / Delete!) -->
+      <div class="bg-white rounded-2xl border border-emerald-100 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-emerald-100 bg-brand-surface flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-brand-dark">إدارة المتوقع (التارجت) لكل قطاع وعملية</h3>
+            <p class="text-xs text-gray-600">عدّل الرقم واضغط حفظ، أو احذف تارجت أي قطاع وعملية منفرداً بدون مسح باقي البيانات</p>
+          </div>
+          <input id="adminTargetSearch" type="text" placeholder="ابحث بالقطاع أو اسم العملية..." class="border border-emerald-200 rounded-xl px-3 py-1.5 text-xs bg-white w-56 focus:outline-none focus:ring-2 focus:ring-brand-green" />
+        </div>
+        <div class="overflow-x-auto max-h-72">
+          <table class="w-full text-xs text-right">
+            <thead class="bg-brand-dark text-white sticky top-0">
+              <tr>
+                <th class="px-3 py-2.5">القطاع</th>
+                <th class="px-3 py-2.5">الإدارة</th>
+                <th class="px-3 py-2.5 min-w-[180px]">العملية</th>
+                <th class="px-3 py-2.5">الوحدة</th>
+                <th class="px-3 py-2.5">المتوقع (التارجت)</th>
+                <th class="px-3 py-2.5 text-center">حفظ / حذف</th>
+              </tr>
+            </thead>
+            <tbody id="adminTargetsBody" class="divide-y divide-emerald-50"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- Modal: Add Operation -->
@@ -528,6 +621,51 @@
     </div>
   </div>
 
+  <!-- Modal: Edit Single Log Row (Admin Only) -->
+  <div id="editLogModal" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-brand-dark">تعديل سجل أسبوعي</h3>
+        <button type="button" id="closeEditLogModal" class="text-gray-400 hover:text-gray-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <input type="hidden" id="editLogId" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="editLogWeek" class="block text-xs font-bold text-gray-700 mb-1">الأسبوع</label>
+          <select id="editLogWeek" class="w-full border border-emerald-200 rounded-xl px-3 py-2 text-xs font-bold bg-brand-surface"></select>
+        </div>
+        <div>
+          <label for="editLogSector" class="block text-xs font-bold text-gray-700 mb-1">القطاع</label>
+          <select id="editLogSector" class="w-full border border-emerald-200 rounded-xl px-3 py-2 text-xs font-bold bg-brand-surface"></select>
+        </div>
+        <div>
+          <label for="editLogDept" class="block text-xs font-bold text-gray-700 mb-1">الإدارة</label>
+          <select id="editLogDept" class="w-full border border-emerald-200 rounded-xl px-3 py-2 text-xs font-bold bg-brand-surface"></select>
+        </div>
+        <div>
+          <label for="editLogActual" class="block text-xs font-bold text-gray-700 mb-1">الفعلي</label>
+          <input id="editLogActual" type="number" min="0" class="w-full border border-emerald-200 rounded-xl px-3 py-2 text-xs font-bold" />
+        </div>
+        <div class="sm:col-span-2">
+          <label for="editLogOp" class="block text-xs font-bold text-gray-700 mb-1">العملية</label>
+          <select id="editLogOp" class="w-full border border-emerald-200 rounded-xl px-3 py-2 text-xs font-bold bg-brand-surface"></select>
+        </div>
+        <div>
+          <label for="editLogEmpCode" class="block text-xs font-bold text-gray-700 mb-1">كود المسجل</label>
+          <input id="editLogEmpCode" type="text" list="empCodesList" class="w-full border border-emerald-200 rounded-xl px-3 py-2 text-xs font-bold" />
+        </div>
+        <div>
+          <label for="editLogEmpName" class="block text-xs font-bold text-gray-700 mb-1">اسم المسجل</label>
+          <input id="editLogEmpName" type="text" class="w-full border border-emerald-200 rounded-xl px-3 py-2 text-xs font-bold bg-emerald-50" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" id="cancelEditLog" class="px-4 py-2 rounded-xl text-xs font-bold bg-gray-100 text-gray-700 hover:bg-gray-200">إلغاء</button>
+        <button type="button" id="confirmEditLog" class="px-5 py-2 rounded-xl text-xs font-bold bg-brand-green text-white hover:bg-brand-dark">حفظ التعديل</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 left-5 z-50 hidden items-center gap-2 bg-brand-dark text-white px-4 py-3 rounded-xl shadow-lg text-sm font-bold">
     <i data-lucide="check-circle" class="w-4 h-4 text-brand-lime"></i>
@@ -538,7 +676,7 @@
     // ── Constants ──
     const SECTORS = ['01', '03', '06', '21', '22', '24', '25', '26', '27', '28', '29', '30', '31', '32', '33'];
     const DEFAULT_DEPTS = ['الزراعة', 'الفنية', 'الصيانة', 'الميكنة'];
-    const EMPLOYEES = {
+    const DEFAULT_EMPLOYEES = {
       '2192': 'محمد جمال علوان',
       '2277': 'عبد الحليم ابراهيم',
       '2291': 'بدر فاروق',
@@ -581,6 +719,7 @@
     let state = {
       adminPin: '202601',
       departments: [...DEFAULT_DEPTS],
+      employees: { ...DEFAULT_EMPLOYEES },
       ops: JSON.parse(JSON.stringify(DEFAULT_OPS)),
       sectorTargets: {}, // { [sector]: { [opId]: number } }
       logs: [],          // { id, weekId, dept, sector, opId, actual, recorderCode, recorderName, createdAt }
@@ -594,6 +733,7 @@
           if (parsed && Array.isArray(parsed.ops)) {
             state.adminPin = parsed.adminPin && /^\d{6}$/.test(String(parsed.adminPin)) ? String(parsed.adminPin) : '202601';
             state.departments = Array.isArray(parsed.departments) && parsed.departments.length ? parsed.departments : [...DEFAULT_DEPTS];
+            state.employees = parsed.employees && typeof parsed.employees === 'object' ? parsed.employees : { ...DEFAULT_EMPLOYEES };
             state.ops = parsed.ops;
             state.sectorTargets = parsed.sectorTargets || {};
             state.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
@@ -701,8 +841,31 @@
           if (data.sectorTargets && typeof data.sectorTargets === 'object') {
             state.sectorTargets = { ...state.sectorTargets, ...data.sectorTargets };
           }
+          if (Array.isArray(data.departments) && data.departments.length) {
+            data.departments.forEach(d => { if (d && !state.departments.includes(d)) state.departments.push(d); });
+          }
+          if (data.employees && typeof data.employees === 'object' && Object.keys(data.employees).length) {
+            state.employees = { ...state.employees, ...data.employees };
+          }
+          if (Array.isArray(data.targetList) && data.targetList.length) {
+            data.targetList.forEach(t => {
+              let op = state.ops.find(o => o.id === t.opId) || (t.opName ? state.ops.find(o => o.name === t.opName) : null);
+              if (op) {
+                if (!state.sectorTargets[t.sector]) state.sectorTargets[t.sector] = {};
+                state.sectorTargets[t.sector][op.id] = Number(t.target) || 0;
+              }
+            });
+          }
           if (Array.isArray(data.logs)) {
-            state.logs = data.logs;
+            state.logs = data.logs.map(l => {
+              let op = state.ops.find(o => o.id === l.opId) || (l.opName ? state.ops.find(o => o.name === l.opName) : null);
+              return {
+                ...l,
+                opId: op ? op.id : (l.opId || ''),
+                opName: op ? op.name : (l.opName || l.opId || ''),
+                unit: op ? (op.unit || '') : (l.unit || ''),
+              };
+            });
           }
           saveState();
           renderAll();
@@ -730,8 +893,7 @@
     }
 
     function getAllDepts() {
-      const set = new Set([...state.departments, ...state.ops.map(o => o.dept).filter(Boolean)]);
-      return [...set];
+      return [...new Set(state.departments.filter(Boolean))];
     }
 
     // ── Active Filters Helpers ──
@@ -740,6 +902,7 @@
         dept: document.getElementById('deptFilter').value,
         sector: document.getElementById('sectorFilter').value,
         opId: document.getElementById('opFilter').value,
+        weekId: document.getElementById('weekFilter').value,
       };
     }
 
@@ -808,9 +971,15 @@
         opsForDept.map(o => `<option value="${o.id}">${o.name}${o.unit ? " (" + o.unit + ")" : ""}</option>`).join('');
       opSel.value = opsForDept.some(o => o.id === prevOp) ? prevOp : 'ALL';
 
+      const wkSel = document.getElementById('weekFilter');
+      const prevWk = wkSel.value || 'ALL';
+      wkSel.innerHTML = '<option value="ALL">جميع الأسابيع</option>' +
+        WEEKS.map(w => `<option value="${w.id}">${w.label} (${w.from})</option>`).join('');
+      wkSel.value = WEEKS.some(w => w.id === prevWk) ? prevWk : 'ALL';
+
       // Also update datalists
       document.getElementById('deptSuggestions').innerHTML = depts.map(d => `<option value="${d}"></option>`).join('');
-      document.getElementById('empCodesList').innerHTML = Object.entries(EMPLOYEES)
+      document.getElementById('empCodesList').innerHTML = Object.entries(state.employees)
         .map(([code, name]) => `<option value="${code}">${name}</option>`).join('');
     }
 
@@ -910,7 +1079,7 @@
     }
 
     function renderDashboard() {
-      const { dept, sector, opId } = getFilters();
+      const { dept, sector, opId, weekId } = getFilters();
       const filteredOps = getFilteredOps();
       const filteredSectors = getFilteredSectors();
 
@@ -918,6 +1087,10 @@
       const parts = [];
       if (dept !== 'ALL') parts.push(`الإدارة: ${dept}`);
       if (sector !== 'ALL') parts.push(`القطاع: ${sector}`);
+      if (weekId && weekId !== 'ALL') {
+        const wkObj = WEEK_MAP[weekId];
+        if (wkObj) parts.push(`الأسبوع: ${wkObj.label}`);
+      }
       if (opId !== 'ALL') {
         const found = state.ops.find(o => o.id === opId);
         if (found) parts.push(`العملية: ${found.name}`);
@@ -948,7 +1121,7 @@
 
       const activeOnly = filteredOps.filter(op => {
         const t = filteredSectors.reduce((acc, s) => acc + getTargetFor(s, op.id), 0);
-        const a = getActualFor(filteredSectors, op.id);
+        const a = getActualFor(filteredSectors, op.id, weekId !== 'ALL' ? weekId : null);
         return t > 0 || a > 0;
       });
       const shownDashOps = activeOnly.length > 0 ? activeOnly : filteredOps.slice(0, 15);
@@ -959,7 +1132,7 @@
       }
       shownDashOps.forEach((op, idx) => {
         const target = filteredSectors.reduce((acc, s) => acc + getTargetFor(s, op.id), 0);
-        const achieved = getActualFor(filteredSectors, op.id);
+        const achieved = getActualFor(filteredSectors, op.id, weekId !== 'ALL' ? weekId : null);
         const workedWks = getWorkedWeeksFor(filteredSectors, op.id);
         workedWks.forEach(w => allWorkedWeeksSet.add(w));
 
@@ -1137,7 +1310,7 @@
       const secExpectedData = SECTORS.map(s => filteredOps.reduce((acc, op) => acc + getTargetFor(s, op.id), 0));
       const secPctData = SECTORS.map((s, idx) => {
         const exp = secExpectedData[idx];
-        const act = filteredOps.reduce((acc, op) => acc + getActualFor([s], op.id), 0);
+        const act = filteredOps.reduce((acc, op) => acc + getActualFor([s], op.id, weekId !== 'ALL' ? weekId : null), 0);
         return exp > 0 ? Number(((act / exp) * 100).toFixed(1)) : 0;
       });
 
@@ -1191,12 +1364,13 @@
     // ── Render Full Weekly Log Table & 55-Week Matrix ──
     function renderLogsAndMatrix() {
       const q = (document.getElementById('matrixSearch').value || '').trim().toLowerCase();
-      const { dept, sector, opId } = getFilters();
+      const { dept, sector, opId, weekId } = getFilters();
 
       const filteredLogs = state.logs.filter(l => {
         if (dept !== 'ALL' && l.dept !== dept) return false;
         if (sector !== 'ALL' && l.sector !== sector) return false;
         if (opId !== 'ALL' && l.opId !== opId) return false;
+        if (weekId !== 'ALL' && l.weekId !== weekId) return false;
         if (q) {
           const opName = (state.ops.find(o => o.id === l.opId)?.name || '').toLowerCase();
           const wkLabel = (WEEK_MAP[l.weekId]?.label || '').toLowerCase();
@@ -1232,7 +1406,10 @@
               <td class="px-3 py-2 whitespace-nowrap text-xs">${l.recorderName || 'غير محدد'} <span class="text-gray-500">(${l.recorderCode || '-'})</span></td>
               <td class="px-3 py-2 text-center">
                 ${currentRole === 'admin'
-                  ? `<button type="button" data-del-log="${l.id}" class="text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg transition" title="حذف السجل"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`
+                  ? `<div class="inline-flex items-center gap-1">
+                      <button type="button" data-edit-log="${l.id}" class="text-brand-green hover:bg-emerald-50 p-1.5 rounded-lg transition" title="تعديل السجل"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                      <button type="button" data-del-log="${l.id}" class="text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg transition" title="حذف السجل"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>`
                   : `<span class="text-[10px] text-gray-400">محمي</span>`}
               </td>
             </tr>
@@ -1306,6 +1483,8 @@
         btn.classList.remove('tab-inactive');
         document.getElementById('view-dashboard').classList.toggle('hidden', target !== 'dashboard');
         document.getElementById('view-matrix').classList.toggle('hidden', target !== 'matrix');
+        document.getElementById('view-admin').classList.toggle('hidden', target !== 'admin');
+        if (target === 'admin') renderAdminPanel();
         if (target === 'dashboard') renderDashboard();
       });
     });
@@ -1324,6 +1503,10 @@
       renderDashboard();
       renderLogsAndMatrix();
     });
+    document.getElementById('weekFilter').addEventListener('change', () => {
+      renderDashboard();
+      renderLogsAndMatrix();
+    });
     document.getElementById('opFilter').addEventListener('change', () => {
       renderDashboard();
       renderLogsAndMatrix();
@@ -1334,6 +1517,7 @@
       document.getElementById('deptFilter').value = 'ALL';
       document.getElementById('sectorFilter').value = 'ALL';
       document.getElementById('opFilter').value = 'ALL';
+      document.getElementById('weekFilter').value = 'ALL';
       document.getElementById('matrixSearch').value = '';
       renderAll();
       showToast('تمت إعادة ضبط الفلاتر لعرض جميع الإجماليات');
@@ -1353,7 +1537,7 @@
     document.getElementById('logEmpCode').addEventListener('input', (e) => {
       const code = e.target.value.trim();
       const nameInp = document.getElementById('logEmpName');
-      nameInp.value = EMPLOYEES[code] || '';
+      nameInp.value = state.employees[code] || '';
     });
 
     document.getElementById('logEntryForm').addEventListener('submit', (e) => {
@@ -1365,7 +1549,7 @@
       const expectedVal = Number(document.getElementById('logExpected').value);
       const actualVal = Number(document.getElementById('logActual').value);
       const empCode = document.getElementById('logEmpCode').value.trim();
-      const empName = EMPLOYEES[empCode] || document.getElementById('logEmpName').value.trim() || 'غير مسجل';
+      const empName = state.employees[empCode] || document.getElementById('logEmpName').value.trim() || 'غير مسجل';
 
       if (!opId) {
         showToast('أضف عملية لهذه الإدارة أولاً');
@@ -1375,12 +1559,17 @@
         if (!state.sectorTargets[sector]) state.sectorTargets[sector] = {};
         state.sectorTargets[sector][opId] = expectedVal;
       }
+      const opObj = state.ops.find(o => o.id === opId);
+      const opName = opObj ? opObj.name : opId;
+      const unit = opObj ? (opObj.unit || '') : '';
       const newLog = {
         id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         weekId,
         dept,
         sector,
         opId,
+        opName,
+        unit,
         actual: Math.max(0, actualVal || 0),
         recorderCode: empCode,
         recorderName: empName,
@@ -1391,7 +1580,7 @@
       cloudPost({
         action: 'addLog',
         log: newLog,
-        sectorTarget: (!Number.isNaN(expectedVal) && expectedVal > 0) ? { sector, opId, target: expectedVal } : null,
+        sectorTarget: (!Number.isNaN(expectedVal) && expectedVal > 0) ? { sector, opId, opName, unit, target: expectedVal } : null,
       });
       document.getElementById('logActual').value = '';
       syncExpectedInput();
@@ -1536,25 +1725,37 @@
       e.target.value = '';
     });
 
-    // ── CSV Export ──
-    document.getElementById('btnExportCsv').addEventListener('click', () => {
-      const headers = ['الأسبوع', 'من', 'إلى', 'الإدارة', 'القطاع', 'العملية', 'المتوقع للقطاع', 'الفعلي', 'كود المسجل', 'اسم المسجل'];
-      const rows = [headers.join(',')];
+    // ── Excel (.xlsx) Export with Operation Names (NOT codes!) ──
+    document.getElementById('btnExportExcel').addEventListener('click', () => {
+      if (!window.XLSX) { showToast('تعذر تحميل أداة تصدير الإكسل'); return; }
+      const wb = XLSX.utils.book_new();
+      const logRows = [['الأسبوع', 'من', 'إلى', 'الإدارة', 'القطاع', 'اسم العملية', 'الوحدة', 'المتوقع للقطاع', 'الفعلي', 'كود المسجل', 'اسم المسجل']];
       state.logs.forEach(l => {
         const w = WEEK_MAP[l.weekId] || { label: l.weekId, from: '', to: '' };
-        const _opObj = state.ops.find(o => o.id === l.opId);
-          const opName = _opObj ? `${_opObj.name}${_opObj.unit ? ' (' + _opObj.unit + ')' : ''}` : l.opId;
-        const exp = getTargetFor(l.sector, l.opId);
-        rows.push([w.label, w.from, w.to, l.dept, `قطاع ${l.sector}`, opName, exp, l.actual, l.recorderCode || '', l.recorderName || ''].join(','));
+        const opObj = state.ops.find(o => o.id === l.opId);
+        const opName = opObj ? opObj.name : (l.opName || l.opId);
+        const unit = opObj ? (opObj.unit || '') : (l.unit || '');
+        logRows.push([w.label, w.from, w.to, l.dept, `قطاع ${l.sector}`, opName, unit, getTargetFor(l.sector, l.opId), Number(l.actual) || 0, l.recorderCode || '', l.recorderName || '']);
       });
-      const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'LINAH_Farms_Technical_Log.csv';
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('تم تصدير السجل الكامل CSV');
+      const wsLogs = XLSX.utils.aoa_to_sheet(logRows);
+      XLSX.utils.book_append_sheet(wb, wsLogs, 'السجل الأسبوعي');
+
+      const tgtRows = [['القطاع', 'الإدارة', 'اسم العملية', 'الوحدة', 'المتوقع (التارجت)', 'إجمالي الفعلي', 'المتبقي', 'نسبة الإنجاز %']];
+      Object.keys(state.sectorTargets).sort().forEach(sec => {
+        const map = state.sectorTargets[sec] || {};
+        Object.keys(map).forEach(opId => {
+          const opObj = state.ops.find(o => o.id === opId);
+          const exp = Number(map[opId]) || 0;
+          const act = getActualFor([sec], opId);
+          const rem = Math.max(0, exp - act);
+          const pct = exp > 0 ? Number(((act / exp) * 100).toFixed(1)) : 0;
+          tgtRows.push([`قطاع ${sec}`, opObj ? opObj.dept : '', opObj ? opObj.name : opId, opObj ? (opObj.unit || '') : '', exp, act, rem, pct]);
+        });
+      });
+      const wsTgts = XLSX.utils.aoa_to_sheet(tgtRows);
+      XLSX.utils.book_append_sheet(wb, wsTgts, 'تارجت القطاعات');
+      XLSX.writeFile(wb, 'LINAH_Farms_Technical_Operations_Export.xlsx');
+      showToast('تم تصدير ملف الإكسل بأسماء العمليات بنجاح');
     });
 
     // ── Role Login / Logout & Admin Settings ──
@@ -1575,6 +1776,7 @@
         try { localStorage.setItem(ROLE_KEY, 'user'); } catch (e) {}
         applyRoleUI();
         renderLogsAndMatrix();
+        document.querySelector('[data-tab="dashboard"]').click();
         showToast('تم التبديل إلى وضع المستخدم');
       } else {
         openLoginModal();
@@ -1692,6 +1894,235 @@
       renderAll();
       showToast('تم مسح كافة السجلات المحفوظة');
     });
+
+
+    // ── Admin Panel Rendering & Actions ──
+    function renderAdminPanel() {
+      // Employees Table
+      const empBody = document.getElementById('adminEmployeesBody');
+      if (empBody) {
+        const entries = Object.entries(state.employees);
+        empBody.innerHTML = entries.length ? entries.map(([code, name]) => `
+          <tr class="hover:bg-brand-mint/30">
+            <td class="px-3 py-2 font-bold text-brand-dark">${code}</td>
+            <td class="px-3 py-2 font-semibold">${name}</td>
+            <td class="px-3 py-2 text-center">
+              <button type="button" data-del-emp="${code}" class="text-rose-600 hover:bg-rose-50 p-1 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </td>
+          </tr>
+        `).join('') : '<tr><td colspan="3" class="px-3 py-4 text-center text-gray-500">لا يوجد مسجلون</td></tr>';
+        empBody.querySelectorAll('button[data-del-emp]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const code = btn.dataset.delEmp;
+            delete state.employees[code];
+            saveState();
+            cloudPost({ action: 'deleteEmployee', code });
+            populateFilterControls();
+            renderAdminPanel();
+            showToast('تم حذف القائم بالتسجيل');
+          });
+        });
+      }
+
+      // Departments Table
+      const deptBody = document.getElementById('adminDeptsBody');
+      if (deptBody) {
+        deptBody.innerHTML = state.departments.map(d => `
+          <tr class="hover:bg-brand-mint/30">
+            <td class="px-3 py-2 font-bold text-brand-dark">${d}</td>
+            <td class="px-3 py-2 text-center">
+              <button type="button" data-del-dept="${d}" class="text-rose-600 hover:bg-rose-50 p-1 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </td>
+          </tr>
+        `).join('');
+        deptBody.querySelectorAll('button[data-del-dept]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const name = btn.dataset.delDept;
+            state.departments = state.departments.filter(x => x !== name);
+            saveState();
+            cloudPost({ action: 'deleteDept', name });
+            populateFilterControls();
+            populateEntryFormControls();
+            renderAdminPanel();
+            showToast('تم حذف الإدارة');
+          });
+        });
+      }
+
+      // Sector Targets Table
+      const tgtBody = document.getElementById('adminTargetsBody');
+      const q = (document.getElementById('adminTargetSearch')?.value || '').trim().toLowerCase();
+      if (tgtBody) {
+        const list = [];
+        Object.keys(state.sectorTargets).sort().forEach(sec => {
+          const map = state.sectorTargets[sec] || {};
+          Object.keys(map).forEach(opId => {
+            const opObj = state.ops.find(o => o.id === opId);
+            const opName = opObj ? opObj.name : opId;
+            if (q && !`${sec} ${opName} ${opObj ? opObj.dept : ''}`.toLowerCase().includes(q)) return;
+            list.push({ sec, opId, opName, dept: opObj ? opObj.dept : '', unit: opObj ? (opObj.unit || '') : '', target: Number(map[opId]) || 0 });
+          });
+        });
+        tgtBody.innerHTML = list.length ? list.map(t => `
+          <tr class="hover:bg-brand-mint/30">
+            <td class="px-3 py-2 font-bold">قطاع ${t.sec}</td>
+            <td class="px-3 py-2">${t.dept}</td>
+            <td class="px-3 py-2 font-bold text-brand-dark">${t.opName}</td>
+            <td class="px-3 py-2">${t.unit || '—'}</td>
+            <td class="px-3 py-2">
+              <input type="number" min="0" value="${t.target}" data-tgt-input="${t.sec}__${t.opId}" class="w-24 border border-emerald-300 rounded-lg px-2 py-1 text-right font-bold" />
+            </td>
+            <td class="px-3 py-2 text-center">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" data-save-tgt="${t.sec}__${t.opId}" class="px-2.5 py-1 rounded-lg bg-brand-green text-white text-[11px] font-bold hover:bg-brand-dark">حفظ</button>
+                <button type="button" data-del-tgt="${t.sec}__${t.opId}" class="text-rose-600 hover:bg-rose-50 p-1 rounded-lg" title="حذف هذا التارجت"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            </td>
+          </tr>
+        `).join('') : '<tr><td colspan="6" class="px-3 py-6 text-center text-gray-500">لا توجد تارجتات قطاعات مسجلة</td></tr>';
+
+        tgtBody.querySelectorAll('button[data-save-tgt]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [sec, opId] = btn.dataset.saveTgt.split('__');
+            const inp = tgtBody.querySelector(`input[data-tgt-input="${sec}__${opId}"]`);
+            const val = Math.max(0, Number(inp?.value) || 0);
+            const opObj = state.ops.find(o => o.id === opId);
+            if (!state.sectorTargets[sec]) state.sectorTargets[sec] = {};
+            state.sectorTargets[sec][opId] = val;
+            saveState();
+            cloudPost({ action: 'upsertTarget', sector: sec, opId, opName: opObj ? opObj.name : opId, unit: opObj ? (opObj.unit || '') : '', target: val });
+            renderDashboard();
+            renderLogsAndMatrix();
+            showToast(`تم تعديل تارجت قطاع ${sec}`);
+          });
+        });
+
+        tgtBody.querySelectorAll('button[data-del-tgt]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [sec, opId] = btn.dataset.delTgt.split('__');
+            const opObj = state.ops.find(o => o.id === opId);
+            if (state.sectorTargets[sec]) {
+              delete state.sectorTargets[sec][opId];
+              if (!Object.keys(state.sectorTargets[sec]).length) delete state.sectorTargets[sec];
+            }
+            saveState();
+            cloudPost({ action: 'deleteTarget', sector: sec, opId, opName: opObj ? opObj.name : opId });
+            renderAdminPanel();
+            renderDashboard();
+            renderLogsAndMatrix();
+            showToast(`تم حذف تارجت قطاع ${sec} فقط`);
+          });
+        });
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openEditLogModal(id) {
+      const l = state.logs.find(x => x.id === id);
+      if (!l) return;
+      document.getElementById('editLogId').value = l.id;
+      document.getElementById('editLogWeek').innerHTML = WEEKS.map(w => `<option value="${w.id}">${w.label} (${w.from})</option>`).join('');
+      document.getElementById('editLogWeek').value = l.weekId;
+      document.getElementById('editLogSector').innerHTML = SECTORS.map(sec => `<option value="${sec}">قطاع ${sec}</option>`).join('');
+      document.getElementById('editLogSector').value = l.sector;
+      document.getElementById('editLogDept').innerHTML = getAllDepts().map(d => `<option value="${d}">${d}</option>`).join('');
+      document.getElementById('editLogDept').value = l.dept;
+      document.getElementById('editLogOp').innerHTML = state.ops.map(o => `<option value="${o.id}">${o.name}${o.unit ? ' (' + o.unit + ')' : ''}</option>`).join('');
+      document.getElementById('editLogOp').value = l.opId;
+      document.getElementById('editLogActual').value = Number(l.actual) || 0;
+      document.getElementById('editLogEmpCode').value = l.recorderCode || '';
+      document.getElementById('editLogEmpName').value = l.recorderName || '';
+      document.getElementById('editLogModal').classList.remove('hidden');
+      document.getElementById('editLogModal').classList.add('flex');
+    }
+    const closeEditLog = () => {
+      document.getElementById('editLogModal').classList.add('hidden');
+      document.getElementById('editLogModal').classList.remove('flex');
+    };
+    document.getElementById('closeEditLogModal').addEventListener('click', closeEditLog);
+    document.getElementById('cancelEditLog').addEventListener('click', closeEditLog);
+    document.getElementById('editLogEmpCode').addEventListener('input', (e) => {
+      const code = e.target.value.trim();
+      if (state.employees[code]) document.getElementById('editLogEmpName').value = state.employees[code];
+    });
+    document.getElementById('confirmEditLog').addEventListener('click', () => {
+      const id = document.getElementById('editLogId').value;
+      const idx = state.logs.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const opId = document.getElementById('editLogOp').value;
+      const opObj = state.ops.find(o => o.id === opId);
+      const updated = {
+        ...state.logs[idx],
+        weekId: document.getElementById('editLogWeek').value,
+        sector: document.getElementById('editLogSector').value,
+        dept: document.getElementById('editLogDept').value,
+        opId,
+        opName: opObj ? opObj.name : opId,
+        unit: opObj ? (opObj.unit || '') : '',
+        actual: Math.max(0, Number(document.getElementById('editLogActual').value) || 0),
+        recorderCode: document.getElementById('editLogEmpCode').value.trim(),
+        recorderName: document.getElementById('editLogEmpName').value.trim(),
+      };
+      state.logs[idx] = updated;
+      saveState();
+      cloudPost({ action: 'updateLog', log: updated });
+      closeEditLog();
+      renderAll();
+      renderAdminPanel();
+      showToast('تم تعديل السجل بنجاح');
+    });
+
+    document.getElementById('btnAddEmployee').addEventListener('click', () => {
+      const code = document.getElementById('adminEmpCode').value.trim();
+      const name = document.getElementById('adminEmpName').value.trim();
+      if (!code || !name) { showToast('أدخل الكود والاسم معاً'); return; }
+      state.employees[code] = name;
+      saveState();
+      cloudPost({ action: 'upsertEmployee', code, name });
+      document.getElementById('adminEmpCode').value = '';
+      document.getElementById('adminEmpName').value = '';
+      populateFilterControls();
+      renderAdminPanel();
+      showToast(`تمت إضافة المسجل: ${name}`);
+    });
+    document.getElementById('btnAddDept').addEventListener('click', () => {
+      const name = document.getElementById('adminDeptName').value.trim();
+      if (!name) return;
+      if (!state.departments.includes(name)) state.departments.push(name);
+      saveState();
+      cloudPost({ action: 'addDept', name });
+      document.getElementById('adminDeptName').value = '';
+      populateFilterControls();
+      populateEntryFormControls();
+      renderAdminPanel();
+      showToast(`تمت إضافة إدارة: ${name}`);
+    });
+    document.getElementById('adminTargetSearch').addEventListener('input', renderAdminPanel);
+    document.getElementById('btnAdminPullSheet').addEventListener('click', () => pullFromCloud(false));
+
+    // Delegate edit buttons in logsTableBody
+    document.getElementById('logsTableBody').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-edit-log]');
+      if (btn) openEditLogModal(btn.dataset.editLog);
+    });
+
+    // Update bulkSync push to send targetList with opName/unit
+    const oldPushBtn = document.getElementById('btnPushAllToSheet');
+    if (oldPushBtn) {
+      oldPushBtn.replaceWith(oldPushBtn.cloneNode(true));
+      document.getElementById('btnPushAllToSheet').addEventListener('click', async () => {
+        const targetList = [];
+        Object.keys(state.sectorTargets).forEach(sec => {
+          const map = state.sectorTargets[sec] || {};
+          Object.keys(map).forEach(opId => {
+            const opObj = state.ops.find(o => o.id === opId);
+            targetList.push({ sector: sec, opId, opName: opObj ? opObj.name : opId, unit: opObj ? (opObj.unit || '') : '', target: map[opId] });
+          });
+        });
+        const ok = await cloudPost({ action: 'bulkSync', logs: state.logs, targetList });
+        showToast(ok ? 'تم رفع جميع البيانات بأسماء العمليات إلى Google Sheets' : 'تأكد من حفظ رابط Google Sheets أولاً');
+      });
+    }
 
     // ── Init ──
     loadState();
