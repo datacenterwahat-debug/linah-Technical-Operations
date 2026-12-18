@@ -66,6 +66,7 @@
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">مزامنة</span>
         </button>
+
         <span id="roleBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-gray-100 text-gray-700 border border-gray-200">
           <i data-lucide="user" class="w-3.5 h-3.5"></i>
           <span id="roleBadgeText">وضع المستخدم</span>
@@ -108,6 +109,11 @@
         <button type="button" data-tab="matrix" class="nav-tab tab-inactive inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap border border-emerald-100">
           <i data-lucide="clipboard-list" class="w-4 h-4"></i>
           <span>السجل الأسبوعي الكامل</span>
+        </button>
+        <button type="button" data-tab="alerts" class="nav-tab tab-inactive inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap border border-amber-200">
+          <i data-lucide="bell-ring" class="w-4 h-4 text-amber-600"></i>
+          <span>التنبيهات</span>
+          <span id="alertsTabBadge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">0</span>
         </button>
         <button type="button" data-tab="admin" class="admin-only hidden nav-tab tab-inactive inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap border border-amber-300 bg-amber-50 text-amber-900">
           <i data-lucide="shield-check" class="w-4 h-4"></i>
@@ -258,9 +264,9 @@
             <span>تسجيل في السجل الأسبوعي</span>
           </button>
         </div>
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto overflow-y-auto max-h-[460px]">
           <table class="w-full text-xs sm:text-sm text-right">
-            <thead class="bg-brand-green text-white text-xs">
+            <thead class="bg-brand-green text-white text-xs sticky top-0 z-10">
               <tr>
                 <th class="px-3 sm:px-4 py-3 font-bold">#</th>
                 <th class="px-3 sm:px-4 py-3 font-bold">الإدارة</th>
@@ -270,7 +276,7 @@
                 <th class="px-3 sm:px-4 py-3 font-bold">نسبة الإنجاز %</th>
                 <th class="px-3 sm:px-4 py-3 font-bold">المتبقي</th>
                 <th class="px-3 sm:px-4 py-3 font-bold">نسبة المتبقي %</th>
-                <th class="px-3 sm:px-4 py-3 font-bold">أسابيع العمل الفعلي</th>
+                <th class="px-3 sm:px-4 py-3 font-bold min-w-[150px]">الأسابيع (مخطط / فعلي)</th>
                 <th class="px-3 sm:px-4 py-3 font-bold text-center">الحالة</th>
               </tr>
             </thead>
@@ -339,28 +345,43 @@
               <select id="logOp" required class="w-full border border-t-0 border-emerald-300 rounded-b-xl px-3 py-2 text-sm font-bold bg-brand-surface text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green"></select>
             </div>
 
-            <!-- 4. Expected Target (Set once per Sector + Op) -->
-            <div>
-              <div class="flex items-center justify-between mb-1">
-                <label for="logExpected" class="text-xs font-bold text-brand-dark">4. المتوقع للقطاع (مرة واحدة)</label>
-                <span id="expectedStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">جديد</span>
-              </div>
-              <input id="logExpected" type="number" min="0" placeholder="أدخل إجمالي المتوقع لهذا القطاع..." class="w-full border border-emerald-300 rounded-xl px-3 py-2.5 text-sm font-bold bg-white text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green" />
+            <!-- 4. Cycle (الدورة: أولى / ثانية / ثالثة / رابعة) -->
+            <div id="logCycleField" class="hidden">
+              <label for="logCycle" class="block text-xs font-bold text-brand-dark mb-1">4. الدورة (بحد أقصى 4 دورات)</label>
+              <select id="logCycle" class="w-full border border-emerald-300 rounded-xl px-3 py-2.5 text-sm font-bold bg-brand-surface text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green">
+                <option value="1">الدورة الأولى</option>
+                <option value="2">الدورة الثانية</option>
+                <option value="3">الدورة الثالثة</option>
+                <option value="4">الدورة الرابعة</option>
+              </select>
             </div>
 
-            <!-- 5. Week -->
+            <!-- 5. Expected Target (Set once per Sector + Op + Cycle) -->
             <div>
-              <label for="logWeek" class="block text-xs font-bold text-brand-dark mb-1">5. الأسبوع</label>
+              <div class="flex items-center justify-between mb-1">
+                <label for="logExpected" class="text-xs font-bold text-brand-dark">5. المتوقع للدورة (مرة واحدة)</label>
+                <span id="expectedStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">جديد</span>
+              </div>
+              <input id="logExpected" type="number" min="0" placeholder="أدخل إجمالي المتوقع لهذه الدورة..." class="w-full border border-emerald-300 rounded-xl px-3 py-2.5 text-sm font-bold bg-white text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green" />
+            </div>
+
+            <!-- 6. Week (Planned or Actual) -->
+            <div>
+              <label for="logWeek" class="block text-xs font-bold text-brand-dark mb-1">6. الأسبوع (خطة مسبقة أو تنفيذ فعلي)</label>
               <select id="logWeek" required class="w-full border border-emerald-300 rounded-xl px-3 py-2.5 text-sm font-bold bg-brand-surface text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green"></select>
             </div>
 
-            <!-- 6. Actual Achieved -->
-            <div>
-              <div class="flex items-center justify-between mb-1">
-                <label for="logActual" class="text-xs font-bold text-brand-dark">6. الفعلي الذي تم هذا الأسبوع</label>
-                <span id="logLivePct" class="text-[10px] font-bold text-brand-green"></span>
+            <!-- 7. Actual Achieved (Optional so plans can be registered ahead!) -->
+            <div class="sm:col-span-2 lg:col-span-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <label for="logActual" class="text-xs font-bold text-brand-dark">7. الفعلي الذي تم هذا الأسبوع <span class="text-gray-500 font-normal">(اتركه فارغاً أو 0 لو بتسجل خطة مسبقة فقط)</span></label>
+                <span id="logLivePct" class="text-[11px] font-bold text-brand-green"></span>
               </div>
-              <input id="logActual" type="number" min="0" required placeholder="أدخل العدد الفعلي المنجز..." class="w-full border border-emerald-300 rounded-xl px-3 py-2.5 text-sm font-bold bg-white text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green" />
+              <input id="logActual" type="number" min="0" placeholder="أدخل العدد الفعلي المنجز (أو اتركه فارغاً لحفظ خطة مسبقة فقط)..." class="w-full border border-emerald-300 rounded-xl px-3 py-2.5 text-sm font-bold bg-white text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green" />
+              <div id="cycleLimitWarning" class="hidden mt-2 p-3 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-xs font-bold flex items-center gap-2">
+                <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
+                <span id="cycleLimitWarningText"></span>
+              </div>
             </div>
           </div>
 
@@ -403,6 +424,7 @@
                 <th class="px-3 py-3 font-bold whitespace-nowrap">الفترة</th>
                 <th class="px-3 py-3 font-bold whitespace-nowrap">الإدارة</th>
                 <th class="px-3 py-3 font-bold whitespace-nowrap">القطاع</th>
+                <th class="px-3 py-3 font-bold whitespace-nowrap">الدورة</th>
                 <th class="px-3 py-3 font-bold min-w-[160px]">العملية</th>
                 <th class="px-3 py-3 font-bold whitespace-nowrap">المتوقع للقطاع</th>
                 <th class="px-3 py-3 font-bold whitespace-nowrap">الفعلي بالأسبوع</th>
@@ -434,6 +456,60 @@
       </div>
     </section>
 
+
+    <!-- VIEW 4: ALERTS & REMINDERS PAGE -->
+    <section id="view-alerts" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-amber-200 shadow-sm p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-brand-dark flex items-center gap-2">
+            <i data-lucide="bell-ring" class="w-5 h-5 text-amber-600"></i>
+            <span>مركز التنبيهات والتذكيرات</span>
+          </h2>
+          <p class="text-xs text-gray-600">تنبيهات اكتمال الدورات، قُرب الوصول للمتوقع، وتذكيرات بدء العمليات المخططة مسبقاً — متاحة للعرض للجميع والتحكم/الإلغاء للأدمن فقط.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="alertsRoleNotice" class="text-[11px] font-bold px-3 py-1.5 rounded-xl bg-gray-100 text-gray-600">للعرض فقط</span>
+          <button id="btnRestoreAlerts" type="button" class="admin-only hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>إظهار التنبيهات المخفية</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Alert Summary Counters -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-rose-700">مكتملة (100%)</p>
+            <p id="alertCountDone" class="text-2xl font-extrabold text-rose-800 mt-1">0</p>
+          </div>
+          <i data-lucide="alert-octagon" class="w-7 h-7 text-rose-500"></i>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-amber-800">لم تبدأ / مجدولة</p>
+            <p id="alertCountUpcoming" class="text-2xl font-extrabold text-amber-900 mt-1">0</p>
+          </div>
+          <i data-lucide="calendar-clock" class="w-7 h-7 text-amber-600"></i>
+        </div>
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-sky-800">جاري التنفيذ حالياً</p>
+            <p id="alertCountActive" class="text-2xl font-extrabold text-sky-900 mt-1">0</p>
+          </div>
+          <i data-lucide="activity" class="w-7 h-7 text-sky-600"></i>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-emerald-800">قاربت على الانتهاء (≥85%)</p>
+            <p id="alertCountNear" class="text-2xl font-extrabold text-brand-dark mt-1">0</p>
+          </div>
+          <i data-lucide="trending-up" class="w-7 h-7 text-brand-green"></i>
+        </div>
+      </div>
+
+      <div id="alertsListContainer" class="space-y-3"></div>
+    </section>
 
     <!-- VIEW 3: DEDICATED ADMIN PANEL (Admin Only) -->
     <section id="view-admin" class="hidden space-y-6">
@@ -489,6 +565,34 @@
               <tbody id="adminDeptsBody" class="divide-y divide-emerald-50"></tbody>
             </table>
           </div>
+        </div>
+      </div>
+
+      <!-- Manage Cycle-Enabled Operations (Admin Only) -->
+      <div class="bg-white rounded-2xl border border-emerald-100 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-emerald-100 bg-brand-surface flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-brand-dark">العمليات الخاضعة لنظام الدورات (أولى ← رابعة)</h3>
+            <p class="text-xs text-gray-600">فعّل أو ألغِ نظام الدورات لأي عملية؛ تظهر خانة اختيار الدورة للمستخدم في العمليات المفعّلة فقط</p>
+          </div>
+          <input id="adminCycleOpSearch" type="text" placeholder="ابحث عن أي عملية..." class="border border-emerald-200 rounded-xl px-3 py-1.5 text-xs bg-white w-56 focus:outline-none focus:ring-2 focus:ring-brand-green" />
+        </div>
+        <div class="px-5 py-2.5 bg-emerald-50/60 border-b border-emerald-100 flex flex-wrap items-center gap-2 text-xs">
+          <span class="font-bold text-brand-dark">المفعّل حالياً:</span>
+          <div id="adminActiveCycleChips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div class="overflow-y-auto max-h-64">
+          <table class="w-full text-xs text-right">
+            <thead class="bg-brand-mint text-brand-dark sticky top-0">
+              <tr>
+                <th class="px-3 py-2">الإدارة</th>
+                <th class="px-3 py-2">اسم العملية</th>
+                <th class="px-3 py-2">الوحدة</th>
+                <th class="px-3 py-2 text-center">نظام الدورات</th>
+              </tr>
+            </thead>
+            <tbody id="adminCycleOpsBody" class="divide-y divide-emerald-50"></tbody>
+          </table>
         </div>
       </div>
 
@@ -675,6 +779,16 @@
   <script>
     // ── Constants ──
     const SECTORS = ['01', '03', '06', '21', '22', '24', '25', '26', '27', '28', '29', '30', '31', '32', '33'];
+    const CYCLE_LABELS = { '1': 'الدورة الأولى', '2': 'الدورة الثانية', '3': 'الدورة الثالثة', '4': 'الدورة الرابعة' };
+    const cycleLabel = (c) => CYCLE_LABELS[String(c || '1')] || `الدورة ${c}`;
+    const targetKey = (opId, cycle) => `${opId}__c${String(cycle || '1')}`;
+    const parseTargetKey = (k) => {
+      if (String(k).includes('__c')) {
+        const [opId, c] = String(k).split('__c');
+        return { opId, cycle: c || '1' };
+      }
+      return { opId: String(k), cycle: '1' };
+    };
     const DEFAULT_DEPTS = ['الزراعة', 'الفنية', 'الصيانة', 'الميكنة'];
     const DEFAULT_EMPLOYEES = {
       '2192': 'محمد جمال علوان',
@@ -721,7 +835,10 @@
       departments: [...DEFAULT_DEPTS],
       employees: { ...DEFAULT_EMPLOYEES },
       ops: JSON.parse(JSON.stringify(DEFAULT_OPS)),
-      sectorTargets: {}, // { [sector]: { [opId]: number } }
+      sectorTargets: {}, // { [sector]: { [opId__cN]: number } }
+      plannedWeeks: {},  // { [sector]: { [opId__cN]: weekId } }
+      dismissedAlerts: [],
+      cycleEnabledOps: ["op174", "op194"],
       logs: [],          // { id, weekId, dept, sector, opId, actual, recorderCode, recorderName, createdAt }
     };
 
@@ -736,6 +853,9 @@
             state.employees = parsed.employees && typeof parsed.employees === 'object' ? parsed.employees : { ...DEFAULT_EMPLOYEES };
             state.ops = parsed.ops;
             state.sectorTargets = parsed.sectorTargets || {};
+            state.plannedWeeks = parsed.plannedWeeks || {};
+            state.dismissedAlerts = Array.isArray(parsed.dismissedAlerts) ? parsed.dismissedAlerts : [];
+            state.cycleEnabledOps = Array.isArray(parsed.cycleEnabledOps) ? parsed.cycleEnabledOps : ["op174", "op194"];
             state.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
           }
         }
@@ -762,6 +882,7 @@
         toggleText.textContent = 'دخول الأدمن';
       }
       syncExpectedInput();
+      if (typeof renderAlertsPage === 'function') renderAlertsPage();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -920,8 +1041,39 @@
       return sector === 'ALL' ? SECTORS : [sector];
     }
 
+    function getTargetForCycle(sector, opId, cycle = '1') {
+      const m = state.sectorTargets[sector] || {};
+      const k = targetKey(opId, cycle);
+      if (m[k] !== undefined) return Number(m[k]) || 0;
+      if (String(cycle) === '1' && m[opId] !== undefined) return Number(m[opId]) || 0;
+      return 0;
+    }
+
     function getTargetFor(sector, opId) {
-      return Number((state.sectorTargets[sector] || {})[opId]) || 0;
+      const m = state.sectorTargets[sector] || {};
+      let sum = 0;
+      Object.keys(m).forEach(k => {
+        const p = parseTargetKey(k);
+        if (p.opId === opId) sum += Number(m[k]) || 0;
+      });
+      return sum;
+    }
+
+    function getActualForCycle(sector, opId, cycle = '1') {
+      let sum = 0;
+      for (const l of state.logs) {
+        if (l.sector !== sector || l.opId !== opId) continue;
+        if (String(l.cycle || '1') !== String(cycle || '1')) continue;
+        sum += Number(l.actual) || 0;
+      }
+      return sum;
+    }
+
+    function getCurrentWeekId() {
+      const today = new Date().toISOString().slice(0, 10);
+      const found = WEEKS.find(w => today >= w.from && today <= w.to);
+      if (found) return found.id;
+      return WEEKS[0].id;
     }
 
     function getActualFor(sectors, opId, weekId = null) {
@@ -944,6 +1096,18 @@
           wks.add(l.weekId);
         }
       }
+      return [...wks].sort();
+    }
+
+    function getPlannedWeeksFor(sectors, opId) {
+      const wks = new Set();
+      sectors.forEach(sec => {
+        const pm = state.plannedWeeks[sec] || {};
+        Object.keys(pm).forEach(rawKey => {
+          const p = parseTargetKey(rawKey);
+          if (p.opId === opId && pm[rawKey]) wks.add(pm[rawKey]);
+        });
+      });
       return [...wks].sort();
     }
 
@@ -1020,12 +1184,19 @@
     function syncExpectedInput() {
       const sector = document.getElementById('logSector').value;
       const opId = document.getElementById('logOp').value;
+      const cycle = (Array.isArray(state.cycleEnabledOps) && state.cycleEnabledOps.includes(opId)) ? (document.getElementById('logCycle')?.value || '1') : '1';
       const expInp = document.getElementById('logExpected');
       const badge = document.getElementById('expectedStatusBadge');
-      const saved = getTargetFor(sector, opId);
+      const saved = getTargetForCycle(sector, opId, cycle);
       const opObj = state.ops.find(o => o.id === opId);
       const unitEl = document.getElementById('logOpUnitBadge');
       if (unitEl) unitEl.textContent = `الوحدة: ${opObj?.unit || '—'}`;
+      const cycleEnabled = Array.isArray(state.cycleEnabledOps) && state.cycleEnabledOps.includes(opId);
+      const cycleField = document.getElementById('logCycleField');
+      if (cycleField) cycleField.classList.toggle('hidden', !cycleEnabled);
+      if (!cycleEnabled && document.getElementById('logCycle')) {
+        document.getElementById('logCycle').value = '1';
+      }
 
       if (saved > 0) {
         expInp.value = saved;
@@ -1049,15 +1220,30 @@
     function updateLiveEntryPct() {
       const sector = document.getElementById('logSector').value;
       const opId = document.getElementById('logOp').value;
+      const cycle = (Array.isArray(state.cycleEnabledOps) && state.cycleEnabledOps.includes(opId)) ? (document.getElementById('logCycle')?.value || '1') : '1';
       const exp = Number(document.getElementById('logExpected').value) || 0;
       const act = Number(document.getElementById('logActual').value) || 0;
-      const prevAct = getActualFor([sector], opId);
+      const prevAct = getActualForCycle(sector, opId, cycle);
+      const rem = Math.max(0, exp - prevAct);
       const lbl = document.getElementById('logLivePct');
+      const warn = document.getElementById('cycleLimitWarning');
+      const warnTxt = document.getElementById('cycleLimitWarningText');
+
       if (exp > 0) {
         const pct = ((prevAct + act) / exp) * 100;
-        lbl.textContent = `الإجمالي المتوقع بعد الحفظ: ${pct.toFixed(1)}%`;
+        lbl.textContent = `المنجز سابقاً: ${prevAct.toLocaleString('en-US')} • المتبقي: ${rem.toLocaleString('en-US')} • بعد الحفظ: ${pct.toFixed(1)}%`;
+        if (prevAct >= exp && currentRole !== 'admin') {
+          warn.classList.remove('hidden');
+          warnTxt.textContent = `تنبيه: تم اكتمال المتوقع (${exp.toLocaleString('en-US')}) في ${cycleLabel(cycle)}! لا يمكن تسجيل فعلي إضافي — انتقل إلى الدورة التالية أو راجع الأدمن.`;
+        } else if (act > 0 && (prevAct + act) > exp && currentRole !== 'admin') {
+          warn.classList.remove('hidden');
+          warnTxt.textContent = `تنبيه: الكمية المدخلة تتجاوز الحد المتوقع لهذه الدورة! المتبقي المسموح به فقط: ${rem.toLocaleString('en-US')}.`;
+        } else {
+          warn.classList.add('hidden');
+        }
       } else {
         lbl.textContent = '';
+        warn.classList.add('hidden');
       }
     }
 
@@ -1124,11 +1310,12 @@
         const a = getActualFor(filteredSectors, op.id, weekId !== 'ALL' ? weekId : null);
         return t > 0 || a > 0;
       });
-      const shownDashOps = activeOnly.length > 0 ? activeOnly : filteredOps.slice(0, 15);
+      const shownDashOps = activeOnly;
       if (activeOnly.length === 0) {
-        document.getElementById('dashTableSubtitle').textContent = `تم تحميل ${state.ops.length} عملية فنية بدون بيانات تجريبية — بمجرد التسجيل في السجل الأسبوعي تظهر العمليات النشطة تلقائياً`;
+        document.getElementById('dashTableSubtitle').textContent = 'لا توجد عمليات مسجلة بعد — ابدأ التسجيل من تبويب «السجل الأسبوعي الكامل» لتظهر العمليات هنا تلقائياً';
+        tbody.innerHTML = '<tr><td colspan="10" class="px-4 py-10 text-center text-gray-500 font-bold">لا توجد عمليات مسجلة حالياً — بمجرد تسجيل أي عملية أو خطة ستظهر هنا تلقائياً.</td></tr>';
       } else {
-        document.getElementById('dashTableSubtitle').textContent = `يعرض ${activeOnly.length} عملية نشطة (من إجمالي ${state.ops.length} عملية مسجلة)`;
+        document.getElementById('dashTableSubtitle').textContent = `يعرض ${activeOnly.length} عملية مسجلة (مرّر للأسفل لعرض الكل)`;
       }
       shownDashOps.forEach((op, idx) => {
         const target = filteredSectors.reduce((acc, s) => acc + getTargetFor(s, op.id), 0);
@@ -1154,9 +1341,15 @@
           badge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-lime-100 text-lime-800">جاري التنفيذ</span>';
         }
 
-        const wksLabel = workedWks.length
-          ? `${workedWks.length} أسبوع (${workedWks.slice(0, 3).map(id => WEEK_MAP[id]?.label || id).join('، ')}${workedWks.length > 3 ? '...' : ''})`
-          : '—';
+        const plannedWks = getPlannedWeeksFor(filteredSectors, op.id);
+        const partsWks = [];
+        if (plannedWks.length) {
+          partsWks.push(`<div class="text-[11px] font-bold text-amber-800">مخطط: ${plannedWks.slice(0, 2).map(id => WEEK_MAP[id]?.label || id).join('، ')}${plannedWks.length > 2 ? '...' : ''}</div>`);
+        }
+        if (workedWks.length) {
+          partsWks.push(`<div class="text-[11px] font-bold text-brand-green">فعلي: ${workedWks.slice(0, 2).map(id => WEEK_MAP[id]?.label || id).join('، ')}${workedWks.length > 2 ? '...' : ''}</div>`);
+        }
+        const wksLabel = partsWks.length ? partsWks.join('') : '—';
 
         const tr = document.createElement('tr');
         tr.className = idx % 2 === 1 ? 'bg-brand-mint/35 hover:bg-brand-mint/70 transition' : 'bg-white hover:bg-brand-mint/35 transition';
@@ -1398,6 +1591,7 @@
               <td class="px-3 py-2 text-gray-600 whitespace-nowrap">${w.from}</td>
               <td class="px-3 py-2 whitespace-nowrap"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-brand-dark">${l.dept}</span></td>
               <td class="px-3 py-2 font-bold text-gray-800 whitespace-nowrap">قطاع ${l.sector}</td>
+              <td class="px-3 py-2 whitespace-nowrap"><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800">${cycleLabel(l.cycle || "1")}</span></td>
               <td class="px-3 py-2 font-bold text-brand-dark">${opName}</td>
               <td class="px-3 py-2 font-semibold">${exp.toLocaleString('en-US')}</td>
               <td class="px-3 py-2 font-bold text-brand-green">${Number(l.actual).toLocaleString('en-US')}</td>
@@ -1469,6 +1663,7 @@
       populateEntryFormControls();
       renderDashboard();
       renderLogsAndMatrix();
+      if (typeof renderAlertsPage === 'function') renderAlertsPage();
     }
 
     // ── Event Listeners ──
@@ -1484,6 +1679,8 @@
         document.getElementById('view-dashboard').classList.toggle('hidden', target !== 'dashboard');
         document.getElementById('view-matrix').classList.toggle('hidden', target !== 'matrix');
         document.getElementById('view-admin').classList.toggle('hidden', target !== 'admin');
+        document.getElementById('view-alerts').classList.toggle('hidden', target !== 'alerts');
+        if (target === 'alerts') renderAlertsPage();
         if (target === 'admin') renderAdminPanel();
         if (target === 'dashboard') renderDashboard();
       });
@@ -1498,18 +1695,22 @@
       populateFilterControls();
       renderDashboard();
       renderLogsAndMatrix();
+      if (typeof renderAlertsPage === 'function') renderAlertsPage();
     });
     document.getElementById('sectorFilter').addEventListener('change', () => {
       renderDashboard();
       renderLogsAndMatrix();
+      if (typeof renderAlertsPage === 'function') renderAlertsPage();
     });
     document.getElementById('weekFilter').addEventListener('change', () => {
       renderDashboard();
       renderLogsAndMatrix();
+      if (typeof renderAlertsPage === 'function') renderAlertsPage();
     });
     document.getElementById('opFilter').addEventListener('change', () => {
       renderDashboard();
       renderLogsAndMatrix();
+      if (typeof renderAlertsPage === 'function') renderAlertsPage();
     });
 
     // Reset Filters ONLY (does not delete saved data!)
@@ -1529,6 +1730,7 @@
     document.getElementById('logDept').addEventListener('change', syncEntryOpsDropdown);
     document.getElementById('logOpSearch').addEventListener('input', syncEntryOpsDropdown);
     document.getElementById('logSector').addEventListener('change', syncExpectedInput);
+    document.getElementById('logCycle').addEventListener('change', syncExpectedInput);
     document.getElementById('logOp').addEventListener('change', syncExpectedInput);
     document.getElementById('logExpected').addEventListener('input', updateLiveEntryPct);
     document.getElementById('logActual').addEventListener('input', updateLiveEntryPct);
@@ -1545,32 +1747,61 @@
       const dept = document.getElementById('logDept').value;
       const sector = document.getElementById('logSector').value;
       const opId = document.getElementById('logOp').value;
+      const cycle = (Array.isArray(state.cycleEnabledOps) && state.cycleEnabledOps.includes(opId)) ? (document.getElementById('logCycle').value || '1') : '1';
       const weekId = document.getElementById('logWeek').value;
       const expectedVal = Number(document.getElementById('logExpected').value);
-      const actualVal = Number(document.getElementById('logActual').value);
+      const actualRaw = document.getElementById('logActual').value.trim();
+      const actualVal = actualRaw === '' ? 0 : Math.max(0, Number(actualRaw) || 0);
       const empCode = document.getElementById('logEmpCode').value.trim();
       const empName = state.employees[empCode] || document.getElementById('logEmpName').value.trim() || 'غير مسجل';
 
-      if (!opId) {
-        showToast('أضف عملية لهذه الإدارة أولاً');
+      if (!opId) { showToast('اختر عملية صالحة أولاً'); return; }
+      const savedExp = getTargetForCycle(sector, opId, cycle);
+      const effectiveExp = (!Number.isNaN(expectedVal) && expectedVal > 0) ? expectedVal : savedExp;
+      const prevAct = getActualForCycle(sector, opId, cycle);
+
+      // Hard cap enforcement for regular users
+      if (effectiveExp > 0 && actualVal > 0 && (prevAct + actualVal) > effectiveExp && currentRole !== 'admin') {
+        const rem = Math.max(0, effectiveExp - prevAct);
+        showToast(`مرفوض: وصلت للحد المتوقع في ${cycleLabel(cycle)}! المتبقي: ${rem.toLocaleString('en-US')}`);
+        updateLiveEntryPct();
         return;
       }
-      if (!Number.isNaN(expectedVal) && expectedVal > 0) {
-        if (!state.sectorTargets[sector]) state.sectorTargets[sector] = {};
-        state.sectorTargets[sector][opId] = expectedVal;
-      }
+
       const opObj = state.ops.find(o => o.id === opId);
       const opName = opObj ? opObj.name : opId;
       const unit = opObj ? (opObj.unit || '') : '';
+      const k = targetKey(opId, cycle);
+
+      let sectorTargetPayload = null;
+      if (!Number.isNaN(expectedVal) && expectedVal > 0) {
+        if (!state.sectorTargets[sector]) state.sectorTargets[sector] = {};
+        state.sectorTargets[sector][k] = expectedVal;
+        if (!state.plannedWeeks[sector]) state.plannedWeeks[sector] = {};
+        if (!state.plannedWeeks[sector][k]) state.plannedWeeks[sector][k] = weekId;
+        sectorTargetPayload = { sector, opId: k, opName, unit, target: expectedVal, cycle, plannedWeekId: state.plannedWeeks[sector][k] };
+      }
+
+      // If actualVal === 0, this is a Plan-only registration!
+      if (actualVal === 0 && sectorTargetPayload) {
+        saveState();
+        cloudPost({ action: 'upsertTarget', ...sectorTargetPayload });
+        syncExpectedInput();
+        renderAll();
+        showToast(`تم حفظ خطة ${cycleLabel(cycle)} (${opName}) لقطاع ${sector} مسبقاً`);
+        return;
+      }
+
       const newLog = {
         id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         weekId,
         dept,
         sector,
+        cycle,
         opId,
         opName,
         unit,
-        actual: Math.max(0, actualVal || 0),
+        actual: actualVal,
         recorderCode: empCode,
         recorderName: empName,
         createdAt: new Date().toISOString(),
@@ -1580,13 +1811,12 @@
       cloudPost({
         action: 'addLog',
         log: newLog,
-        sectorTarget: (!Number.isNaN(expectedVal) && expectedVal > 0) ? { sector, opId, opName, unit, target: expectedVal } : null,
+        sectorTarget: sectorTargetPayload,
       });
       document.getElementById('logActual').value = '';
       syncExpectedInput();
-      renderDashboard();
-      renderLogsAndMatrix();
-      showToast(`تم حفظ التسجيل بنجاح (${empName})`);
+      renderAll();
+      showToast(`تم حفظ ${cycleLabel(cycle)} بنجاح (${empName})`);
     });
 
     document.getElementById('matrixSearch').addEventListener('input', renderLogsAndMatrix);
@@ -1729,13 +1959,13 @@
     document.getElementById('btnExportExcel').addEventListener('click', () => {
       if (!window.XLSX) { showToast('تعذر تحميل أداة تصدير الإكسل'); return; }
       const wb = XLSX.utils.book_new();
-      const logRows = [['الأسبوع', 'من', 'إلى', 'الإدارة', 'القطاع', 'اسم العملية', 'الوحدة', 'المتوقع للقطاع', 'الفعلي', 'كود المسجل', 'اسم المسجل']];
+      const logRows = [['الأسبوع', 'من', 'إلى', 'الإدارة', 'القطاع', 'الدورة', 'اسم العملية', 'الوحدة', 'المتوقع للدورة', 'الفعلي', 'كود المسجل', 'اسم المسجل']];
       state.logs.forEach(l => {
         const w = WEEK_MAP[l.weekId] || { label: l.weekId, from: '', to: '' };
         const opObj = state.ops.find(o => o.id === l.opId);
         const opName = opObj ? opObj.name : (l.opName || l.opId);
         const unit = opObj ? (opObj.unit || '') : (l.unit || '');
-        logRows.push([w.label, w.from, w.to, l.dept, `قطاع ${l.sector}`, opName, unit, getTargetFor(l.sector, l.opId), Number(l.actual) || 0, l.recorderCode || '', l.recorderName || '']);
+        logRows.push([w.label, w.from, w.to, l.dept, `قطاع ${l.sector}`, cycleLabel(l.cycle || '1'), opName, unit, getTargetForCycle(l.sector, l.opId, l.cycle || '1'), Number(l.actual) || 0, l.recorderCode || '', l.recorderName || '']);
       });
       const wsLogs = XLSX.utils.aoa_to_sheet(logRows);
       XLSX.utils.book_append_sheet(wb, wsLogs, 'السجل الأسبوعي');
@@ -1860,6 +2090,9 @@
             state.departments = parsed.departments || [...DEFAULT_DEPTS];
             state.ops = parsed.ops;
             state.sectorTargets = parsed.sectorTargets || {};
+            state.plannedWeeks = parsed.plannedWeeks || {};
+            state.dismissedAlerts = Array.isArray(parsed.dismissedAlerts) ? parsed.dismissedAlerts : [];
+            state.cycleEnabledOps = Array.isArray(parsed.cycleEnabledOps) ? parsed.cycleEnabledOps : ["op174", "op194"];
             state.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
             if (parsed.adminPin) state.adminPin = String(parsed.adminPin);
             saveState();
@@ -1949,6 +2182,52 @@
         });
       }
 
+      // Cycle-Enabled Operations Table
+      const chipsDiv = document.getElementById('adminActiveCycleChips');
+      if (chipsDiv) {
+        const enabled = state.cycleEnabledOps || [];
+        chipsDiv.innerHTML = enabled.length ? enabled.map(id => {
+          const o = state.ops.find(x => x.id === id);
+          return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand-green text-white font-bold">${o ? o.name : id}</span>`;
+        }).join('') : '<span class="text-gray-500">لا توجد عمليات مفعّلة حالياً</span>';
+      }
+      const cycBody = document.getElementById('adminCycleOpsBody');
+      const cycQ = (document.getElementById('adminCycleOpSearch')?.value || '').trim().toLowerCase();
+      if (cycBody) {
+        const list = state.ops.filter(o => !cycQ || `${o.name} ${o.dept} ${o.unit || ''}`.toLowerCase().includes(cycQ));
+        cycBody.innerHTML = list.map(o => {
+          const isOn = (state.cycleEnabledOps || []).includes(o.id);
+          return `
+            <tr class="${isOn ? 'bg-emerald-50/70' : 'bg-white'} hover:bg-brand-mint/40">
+              <td class="px-3 py-2">${o.dept}</td>
+              <td class="px-3 py-2 font-bold text-brand-dark">${o.name}</td>
+              <td class="px-3 py-2">${o.unit || '—'}</td>
+              <td class="px-3 py-2 text-center">
+                <button type="button" data-toggle-cycle="${o.id}" class="px-3 py-1 rounded-lg text-[11px] font-bold transition ${isOn ? 'bg-brand-green text-white hover:bg-rose-600' : 'bg-gray-100 text-gray-700 hover:bg-emerald-100'}">
+                  ${isOn ? 'مفعّل (اضغط للإلغاء)' : 'تفعيل الدورات'}
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+        cycBody.querySelectorAll('button[data-toggle-cycle]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.toggleCycle;
+            if (!Array.isArray(state.cycleEnabledOps)) state.cycleEnabledOps = [];
+            if (state.cycleEnabledOps.includes(id)) {
+              state.cycleEnabledOps = state.cycleEnabledOps.filter(x => x !== id);
+              showToast('تم إلغاء نظام الدورات عن العملية');
+            } else {
+              state.cycleEnabledOps.push(id);
+              showToast('تم تفعيل نظام الدورات للعملية');
+            }
+            saveState();
+            renderAdminPanel();
+            syncExpectedInput();
+          });
+        });
+      }
+
       // Sector Targets Table
       const tgtBody = document.getElementById('adminTargetsBody');
       const q = (document.getElementById('adminTargetSearch')?.value || '').trim().toLowerCase();
@@ -1956,11 +2235,12 @@
         const list = [];
         Object.keys(state.sectorTargets).sort().forEach(sec => {
           const map = state.sectorTargets[sec] || {};
-          Object.keys(map).forEach(opId => {
+          Object.keys(map).forEach(rawKey => {
+            const { opId, cycle } = parseTargetKey(rawKey);
             const opObj = state.ops.find(o => o.id === opId);
-            const opName = opObj ? opObj.name : opId;
+            const opName = `${opObj ? opObj.name : opId} (${cycleLabel(cycle)})`;
             if (q && !`${sec} ${opName} ${opObj ? opObj.dept : ''}`.toLowerCase().includes(q)) return;
-            list.push({ sec, opId, opName, dept: opObj ? opObj.dept : '', unit: opObj ? (opObj.unit || '') : '', target: Number(map[opId]) || 0 });
+            list.push({ sec, opId: rawKey, opName, dept: opObj ? opObj.dept : '', unit: opObj ? (opObj.unit || '') : '', target: Number(map[rawKey]) || 0 });
           });
         });
         tgtBody.innerHTML = list.length ? list.map(t => `
@@ -1983,34 +2263,51 @@
 
         tgtBody.querySelectorAll('button[data-save-tgt]').forEach(btn => {
           btn.addEventListener('click', () => {
-            const [sec, opId] = btn.dataset.saveTgt.split('__');
-            const inp = tgtBody.querySelector(`input[data-tgt-input="${sec}__${opId}"]`);
+            const fullKey = btn.dataset.saveTgt;
+            const sep = fullKey.indexOf('__');
+            const sec = fullKey.slice(0, sep);
+            const rawKey = fullKey.slice(sep + 2);
+            const { opId, cycle } = parseTargetKey(rawKey);
+            const inp = tgtBody.querySelector(`input[data-tgt-input="${fullKey}"]`);
             const val = Math.max(0, Number(inp?.value) || 0);
             const opObj = state.ops.find(o => o.id === opId);
+            const opName = opObj ? opObj.name : opId;
             if (!state.sectorTargets[sec]) state.sectorTargets[sec] = {};
-            state.sectorTargets[sec][opId] = val;
+            state.sectorTargets[sec][rawKey] = val;
             saveState();
-            cloudPost({ action: 'upsertTarget', sector: sec, opId, opName: opObj ? opObj.name : opId, unit: opObj ? (opObj.unit || '') : '', target: val });
+            cloudPost({ action: 'upsertTarget', sector: sec, opId: rawKey, rawOpId: opId, cycle, opName, unit: opObj ? (opObj.unit || '') : '', target: val });
             renderDashboard();
             renderLogsAndMatrix();
-            showToast(`تم تعديل تارجت قطاع ${sec}`);
+            if (typeof renderAlertsPage === 'function') renderAlertsPage();
+            showToast(`تم تعديل تارجت قطاع ${sec} (${opName})`);
           });
         });
 
         tgtBody.querySelectorAll('button[data-del-tgt]').forEach(btn => {
           btn.addEventListener('click', () => {
-            const [sec, opId] = btn.dataset.delTgt.split('__');
+            const fullKey = btn.dataset.delTgt;
+            const sep = fullKey.indexOf('__');
+            const sec = fullKey.slice(0, sep);
+            const rawKey = fullKey.slice(sep + 2);
+            const { opId, cycle } = parseTargetKey(rawKey);
             const opObj = state.ops.find(o => o.id === opId);
+            const opName = opObj ? opObj.name : opId;
             if (state.sectorTargets[sec]) {
-              delete state.sectorTargets[sec][opId];
+              delete state.sectorTargets[sec][rawKey];
+              if (rawKey !== opId) delete state.sectorTargets[sec][opId];
               if (!Object.keys(state.sectorTargets[sec]).length) delete state.sectorTargets[sec];
             }
+            if (state.plannedWeeks[sec]) {
+              delete state.plannedWeeks[sec][rawKey];
+              if (rawKey !== opId) delete state.plannedWeeks[sec][opId];
+            }
             saveState();
-            cloudPost({ action: 'deleteTarget', sector: sec, opId, opName: opObj ? opObj.name : opId });
+            cloudPost({ action: 'deleteTarget', sector: sec, opId: rawKey, rawOpId: opId, cycle, opName });
             renderAdminPanel();
             renderDashboard();
             renderLogsAndMatrix();
-            showToast(`تم حذف تارجت قطاع ${sec} فقط`);
+            if (typeof renderAlertsPage === 'function') renderAlertsPage();
+            showToast(`تم حذف تارجت قطاع ${sec} (${opName}) بنجاح`);
           });
         });
       }
@@ -2098,6 +2395,7 @@
       showToast(`تمت إضافة إدارة: ${name}`);
     });
     document.getElementById('adminTargetSearch').addEventListener('input', renderAdminPanel);
+    document.getElementById('adminCycleOpSearch').addEventListener('input', renderAdminPanel);
     document.getElementById('btnAdminPullSheet').addEventListener('click', () => pullFromCloud(false));
 
     // Delegate edit buttons in logsTableBody
@@ -2123,6 +2421,142 @@
         showToast(ok ? 'تم رفع جميع البيانات بأسماء العمليات إلى Google Sheets' : 'تأكد من حفظ رابط Google Sheets أولاً');
       });
     }
+
+
+    // ── Smart Alerts Engine (Completion, Upcoming Plans, Near Target) ──
+    function computeAlerts() {
+      const alerts = [];
+      const curWkId = getCurrentWeekId();
+      const curWkIdx = WEEK_MAP[curWkId]?.idx || 1;
+
+      Object.keys(state.sectorTargets).sort().forEach(sec => {
+        const map = state.sectorTargets[sec] || {};
+        Object.keys(map).forEach(rawKey => {
+          const exp = Number(map[rawKey]) || 0;
+          if (exp <= 0) return;
+          const { opId, cycle } = parseTargetKey(rawKey);
+          const opObj = state.ops.find(o => o.id === opId);
+          const opName = opObj ? opObj.name : opId;
+          const unit = opObj ? (opObj.unit || '') : '';
+          const act = getActualForCycle(sec, opId, cycle);
+          const pct = (act / exp) * 100;
+          const plannedWkId = (state.plannedWeeks[sec] || {})[rawKey] || '';
+          const plannedWk = WEEK_MAP[plannedWkId];
+
+          const isCyc = Array.isArray(state.cycleEnabledOps) && state.cycleEnabledOps.includes(opId);
+          const cycTxt = isCyc ? ` (${cycleLabel(cycle)})` : '';
+          const wkTxt = plannedWk ? ` • ${plannedWk.label} (${plannedWk.from})` : '';
+
+          if (act >= exp) {
+            alerts.push({
+              id: `done__${sec}__${rawKey}`,
+              type: 'done',
+              title: `مكتملة 100% — قطاع ${sec}${cycTxt}`,
+              desc: `${opName}${unit ? ' (' + unit + ')' : ''}${wkTxt}: ${act.toLocaleString('en-US')} / ${exp.toLocaleString('en-US')} (${pct.toFixed(1)}%). ${isCyc ? 'يُنصح ببدء الدورة التالية أو مراجعة الأدمن.' : 'تم إغلاق المتوقع.'}`,
+              sec, opId, cycle
+            });
+          } else if (pct >= 85) {
+            alerts.push({
+              id: `near__${sec}__${rawKey}`,
+              type: 'near',
+              title: `قاربت على الانتهاء (${pct.toFixed(1)}%) — قطاع ${sec}${cycTxt}`,
+              desc: `${opName}${wkTxt}: المنجز ${act.toLocaleString('en-US')} من ${exp.toLocaleString('en-US')} (المتبقي ${(exp - act).toLocaleString('en-US')} ${unit}).`,
+              sec, opId, cycle
+            });
+          } else if (act > 0) {
+            const workedWks = getWorkedWeeksFor([sec], opId).map(id => WEEK_MAP[id]?.label || id).join('، ');
+            alerts.push({
+              id: `active__${sec}__${rawKey}`,
+              type: 'active',
+              title: `جاري التنفيذ (${pct.toFixed(1)}%) — قطاع ${sec}${cycTxt}`,
+              desc: `${opName}${wkTxt} • أسابيع العمل: ${workedWks || '—'} • المنجز ${act.toLocaleString('en-US')} من ${exp.toLocaleString('en-US')} (المتبقي ${(exp - act).toLocaleString('en-US')} ${unit}).`,
+              sec, opId, cycle
+            });
+          } else {
+            const statusTxt = plannedWk
+              ? (plannedWk.idx < curWkIdx ? 'متأخرة عن الموعد' : (plannedWk.idx === curWkIdx ? 'موعدها هذا الأسبوع' : (plannedWk.idx === curWkIdx + 1 ? 'موعدها الأسبوع القادم' : 'مجدولة مستقبلاً')))
+              : 'لم تبدأ بعد';
+            alerts.push({
+              id: `plan__${sec}__${rawKey}`,
+              type: 'upcoming',
+              title: `${statusTxt} — قطاع ${sec}${cycTxt}`,
+              desc: `${opName}${unit ? ' (' + unit + ')' : ''}${wkTxt} — المتوقع: ${exp.toLocaleString('en-US')}.`,
+              sec, opId, cycle
+            });
+          }
+        });
+      });
+
+      return alerts.filter(a => !state.dismissedAlerts.includes(a.id));
+    }
+
+    function renderAlertsPage() {
+      const alerts = computeAlerts();
+      const count = alerts.length;
+      const badge2 = document.getElementById('alertsTabBadge');
+      if (badge2) { badge2.textContent = count; badge2.classList.toggle('hidden', count === 0); }
+
+      document.getElementById('alertCountDone').textContent = alerts.filter(a => a.type === 'done').length;
+      document.getElementById('alertCountUpcoming').textContent = alerts.filter(a => a.type === 'upcoming').length;
+      document.getElementById('alertCountActive').textContent = alerts.filter(a => a.type === 'active').length;
+      document.getElementById('alertCountNear').textContent = alerts.filter(a => a.type === 'near').length;
+
+      const roleNotice = document.getElementById('alertsRoleNotice');
+      if (roleNotice) {
+        roleNotice.textContent = currentRole === 'admin' ? 'وضع الأدمن (يمكن الإخفاء/الإدارة)' : 'للعرض فقط (الإلغاء للأدمن)';
+        roleNotice.className = currentRole === 'admin'
+          ? 'text-[11px] font-bold px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900'
+          : 'text-[11px] font-bold px-3 py-1.5 rounded-xl bg-gray-100 text-gray-600';
+      }
+
+      const container = document.getElementById('alertsListContainer');
+      if (!container) return;
+      if (!alerts.length) {
+        container.innerHTML = '<div class="bg-white rounded-2xl border border-emerald-100 p-8 text-center text-sm font-bold text-gray-500">لا توجد تنبيهات نشطة حالياً ✓</div>';
+        return;
+      }
+
+      container.innerHTML = alerts.map(a => {
+        const cls = a.type === 'done'
+          ? 'bg-rose-50 border-rose-200 text-rose-900'
+          : (a.type === 'upcoming' ? 'bg-amber-50 border-amber-200 text-amber-900' : (a.type === 'active' ? 'bg-sky-50 border-sky-200 text-sky-900' : 'bg-emerald-50 border-emerald-200 text-brand-dark'));
+        const icon = a.type === 'done' ? 'alert-octagon' : (a.type === 'upcoming' ? 'calendar-clock' : (a.type === 'active' ? 'activity' : 'trending-up'));
+        return `
+          <div class="rounded-2xl border p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm ${cls}">
+            <div class="flex items-start gap-3">
+              <i data-lucide="${icon}" class="w-5 h-5 mt-0.5 shrink-0"></i>
+              <div>
+                <p class="text-sm font-extrabold">${a.title}</p>
+                <p class="text-xs opacity-90 mt-0.5">${a.desc}</p>
+              </div>
+            </div>
+            ${currentRole === 'admin'
+              ? `<button type="button" data-dismiss-alert="${a.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/80 hover:bg-white border border-current/20 transition">إخفاء التنبيه</button>`
+              : `<span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-white/70">للعرض فقط</span>`}
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('button[data-dismiss-alert]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.dismissAlert;
+          if (!state.dismissedAlerts.includes(id)) state.dismissedAlerts.push(id);
+          saveState();
+          renderAlertsPage();
+          showToast('تم إخفاء التنبيه');
+        });
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+
+    document.getElementById('btnRestoreAlerts').addEventListener('click', () => {
+      state.dismissedAlerts = [];
+      saveState();
+      renderAlertsPage();
+      showToast('تمت إعادة إظهار جميع التنبيهات');
+    });
 
     // ── Init ──
     loadState();
