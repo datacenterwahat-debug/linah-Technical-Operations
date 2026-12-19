@@ -153,40 +153,33 @@
         <button type="button" id="btnClearFilterInline" class="text-xs font-bold text-brand-green hover:underline">عرض الكل</button>
       </div>
 
-      <!-- KPI Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <!-- KPI Cards (3 Balanced Cards) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-emerald-100 shadow-sm flex items-center justify-between">
           <div>
             <p class="text-xs font-bold text-emerald-700 mb-1">إجمالي المتوقع</p>
             <p id="kpiTarget" class="text-2xl sm:text-3xl font-extrabold text-brand-dark">0</p>
             <p id="kpiScopeLabel" class="text-xs text-gray-500 mt-1">كافة القطاعات والإدارات</p>
           </div>
-          <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-brand-mint flex items-center justify-center text-brand-green shrink-0">
+          <div class="w-12 h-12 rounded-2xl bg-brand-mint flex items-center justify-center text-brand-green shrink-0">
             <i data-lucide="target" class="w-6 h-6"></i>
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-emerald-100 shadow-sm flex items-center justify-between">
-          <div>
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-emerald-100 shadow-sm flex items-center justify-between gap-3">
+          <div class="flex-1">
             <p class="text-xs font-bold text-emerald-700 mb-1">إجمالي الفعلي (المنجز)</p>
-            <p id="kpiAchieved" class="text-2xl sm:text-3xl font-extrabold text-brand-green">0</p>
-            <p id="kpiWeeksWorked" class="text-xs text-gray-500 mt-1">0 أسبوع مسجل</p>
-          </div>
-          <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-brand-green shrink-0">
-            <i data-lucide="check-circle-2" class="w-6 h-6"></i>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-emerald-100 shadow-sm flex items-center justify-between">
-          <div>
-            <p class="text-xs font-bold text-emerald-700 mb-1">نسبة الإنجاز الكلية</p>
-            <p id="kpiPctDone" class="text-2xl sm:text-3xl font-extrabold text-brand-green">0.0%</p>
-            <div class="w-28 h-2 bg-gray-100 rounded-full mt-2 overflow-hidden">
+            <div class="flex items-baseline gap-2 flex-wrap">
+              <p id="kpiAchieved" class="text-2xl sm:text-3xl font-extrabold text-brand-green">0</p>
+              <span id="kpiPctDone" class="text-sm font-extrabold px-2 py-0.5 rounded-full bg-lime-100 text-brand-dark">0.0%</span>
+            </div>
+            <div class="w-full max-w-[180px] h-2 bg-gray-100 rounded-full mt-2 overflow-hidden">
               <div id="kpiProgressBar" class="h-full bg-brand-lime rounded-full transition-all duration-300" style="width: 0%"></div>
             </div>
+            <p id="kpiWeeksWorked" class="text-[11px] text-gray-500 mt-1">0 أسبوع عمل فعلي</p>
           </div>
-          <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-lime-50 flex items-center justify-center text-brand-dark shrink-0">
-            <i data-lucide="trending-up" class="w-6 h-6"></i>
+          <div class="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-brand-green shrink-0">
+            <i data-lucide="check-circle-2" class="w-6 h-6"></i>
           </div>
         </div>
 
@@ -196,7 +189,7 @@
             <p id="kpiRemaining" class="text-2xl sm:text-3xl font-extrabold text-amber-700">0</p>
             <p id="kpiPctRem" class="text-xs text-gray-500 mt-1">نسبة المتبقي: 0.0%</p>
           </div>
-          <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-600 shrink-0">
+          <div class="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-600 shrink-0">
             <i data-lucide="hourglass" class="w-6 h-6"></i>
           </div>
         </div>
@@ -208,8 +201,8 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <h2 class="text-sm sm:text-base font-extrabold text-brand-dark">المستهدف مقابل المنجز لكل عملية</h2>
             <div class="flex items-center gap-3 text-[11px] font-bold">
-              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-brand-green inline-block"></span>المتوقع</span>
-              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-brand-lime inline-block"></span>المنجز</span>
+              <span class="inline-flex items-center gap-1 font-extrabold text-brand-dark"><span class="w-3 h-3 rounded bg-brand-green inline-block"></span>المتوقع</span>
+              <span class="inline-flex items-center gap-1 font-extrabold text-brand-dark"><span class="w-3 h-3 rounded bg-brand-lime inline-block"></span>المنجز</span>
               <span class="px-2 py-0.5 rounded-full bg-brand-mint text-brand-dark">مرّر بالماوس ↔</span>
             </div>
           </div>
@@ -243,7 +236,11 @@
             <h2 class="text-sm sm:text-base font-extrabold text-brand-dark">القطاعات: إجمالي المتوقع ونسب الإنجاز %</h2>
             <p class="text-[11px] text-gray-500">يتأثر تلقائياً بفلتر الإدارة والعملية</p>
           </div>
-          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-lime-100 text-brand-dark">15 قطاعاً</span>
+          <div class="flex items-center gap-3 text-xs font-extrabold text-brand-dark flex-wrap">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-brand-green inline-block"></span>إجمالي المتوقع</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-4 h-1 rounded bg-brand-lime inline-block"></span>نسبة الإنجاز %</span>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-lime-100 text-brand-dark">15 قطاعاً</span>
+          </div>
         </div>
         <div id="sectorsChartScroll" class="chart-scroll pb-2">
           <div id="sectorsChartInner" class="relative h-72 min-w-full">
@@ -311,6 +308,57 @@
 
     <!-- VIEW 2: FULL WEEKLY LOG (السجل الأسبوعي الكامل) -->
     <section id="view-matrix" class="hidden space-y-6">
+      <!-- Farm-Level Seasonal Plan Box (Before Weekly Entry) -->
+      <div class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-emerald-100">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-brand-dark">تسجيل خطة العمليات على مستوى المزرعة (الموسم: 1 نوفمبر 2026 — 31 أكتوبر 2027)</h2>
+            <p class="text-xs text-gray-600">سجّل العملية وإجمالي المتوقع على مستوى المزرعة وفترة التنفيذ (من / إلى) لتُقارن تلقائياً مع الفعلي المسجل</p>
+          </div>
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-lime-100 text-brand-dark">متوقع المزرعة</span>
+        </div>
+
+        <form id="farmPlanForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+          <div class="lg:col-span-2">
+            <label for="planOpSelect" class="block text-xs font-bold text-brand-dark mb-1">العملية</label>
+            <select id="planOpSelect" required class="w-full border border-emerald-300 rounded-xl px-3 py-2 text-sm font-bold bg-brand-surface text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green"></select>
+          </div>
+          <div>
+            <label for="planTarget" class="block text-xs font-bold text-brand-dark mb-1">إجمالي المتوقع بالمزرعة</label>
+            <input id="planTarget" type="number" min="1" required placeholder="مثال: 50000" class="w-full border border-emerald-300 rounded-xl px-3 py-2 text-sm font-bold bg-white focus:outline-none focus:ring-2 focus:ring-brand-green" />
+          </div>
+          <div>
+            <label for="planFromDate" class="block text-xs font-bold text-brand-dark mb-1">من تاريخ</label>
+            <input id="planFromDate" type="date" value="2026-11-01" class="w-full border border-emerald-300 rounded-xl px-3 py-2 text-sm font-bold bg-white focus:outline-none focus:ring-2 focus:ring-brand-green" />
+          </div>
+          <div>
+            <label for="planToDate" class="block text-xs font-bold text-brand-dark mb-1">إلى تاريخ</label>
+            <input id="planToDate" type="date" value="2027-10-31" class="w-full border border-emerald-300 rounded-xl px-3 py-2 text-sm font-bold bg-white focus:outline-none focus:ring-2 focus:ring-brand-green" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-5 flex justify-end">
+            <button type="submit" class="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-bold bg-brand-dark text-white hover:opacity-95 transition">
+              <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+              <span>حفظ خطة المزرعة</span>
+            </button>
+          </div>
+        </form>
+
+        <div id="farmPlansListWrap" class="overflow-x-auto max-h-48 border border-emerald-100 rounded-xl hidden">
+          <table class="w-full text-xs text-right">
+            <thead class="bg-brand-mint text-brand-dark sticky top-0">
+              <tr>
+                <th class="px-3 py-2">العملية</th>
+                <th class="px-3 py-2">المتوقع (المزرعة)</th>
+                <th class="px-3 py-2">من تاريخ</th>
+                <th class="px-3 py-2">إلى تاريخ</th>
+                <th class="px-3 py-2 text-center">إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="farmPlansBody" class="divide-y divide-emerald-50"></tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- Guided Entry Form -->
       <div class="bg-white rounded-2xl border border-emerald-100 shadow-sm p-4 sm:p-6">
         <div class="pb-4 border-b border-emerald-100 flex flex-wrap items-center justify-between gap-2">
@@ -588,7 +636,7 @@
                 <th class="px-3 py-2">الإدارة</th>
                 <th class="px-3 py-2">اسم العملية</th>
                 <th class="px-3 py-2">الوحدة</th>
-                <th class="px-3 py-2 text-center">نظام الدورات</th>
+                <th class="px-3 py-2 text-center">نظام الدورات / حذف العملية</th>
               </tr>
             </thead>
             <tbody id="adminCycleOpsBody" class="divide-y divide-emerald-50"></tbody>
@@ -704,18 +752,19 @@
       </div>
 
       <div class="space-y-2 p-3.5 rounded-xl bg-brand-surface border border-emerald-100">
-        <p class="text-xs font-bold text-brand-dark">نقل البيانات بين الأجهزة (JSON)</p>
+        <p class="text-xs font-bold text-brand-dark">باكاب كامل واستعادة البيانات (JSON)</p>
         <div class="flex flex-wrap gap-2">
           <button type="button" id="btnExportJson" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white border border-emerald-300 text-brand-dark hover:bg-emerald-50">
             <i data-lucide="download" class="w-4 h-4"></i>
-            <span>تحميل نسخة JSON</span>
+            <span>تحميل باكاب كامل</span>
           </button>
           <input id="jsonFileInput" type="file" accept=".json" class="hidden" />
           <button type="button" id="btnImportJson" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-brand-lime text-brand-dark hover:brightness-95">
             <i data-lucide="upload" class="w-4 h-4"></i>
-            <span>استعادة نسخة JSON</span>
+            <span>استعادة باكاب</span>
           </button>
         </div>
+        <p class="text-[11px] text-gray-600">يحفظ جميع البيانات من أول يوم (السجلات، التارجت، خطة المزرعة، العمليات، الإدارات، والموظفين) في ملف واحد بتاريخ اليوم، وعند الاستعادة تُحدَّث اللوحة وتُرفع البيانات تلقائياً لـ Google Sheets.</p>
       </div>
 
       <div class="flex items-center justify-between pt-2 border-t border-gray-100">
@@ -770,6 +819,30 @@
     </div>
   </div>
 
+  <!-- Modal: Out-of-Schedule Warning (Before Start / After End of Farm Plan) -->
+  <div id="scheduleWarnModal" class="fixed inset-0 bg-black/45 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+          <i data-lucide="calendar-alert" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h3 id="schedWarnTitle" class="text-base font-extrabold text-amber-900">تنبيه موعد العملية</h3>
+          <p class="text-xs text-gray-500">حسب خطة المزرعة المسجلة</p>
+        </div>
+      </div>
+      <p id="schedWarnBody" class="text-sm font-semibold text-gray-800 leading-relaxed"></p>
+      <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
+        <p id="schedWarnRegistered"></p>
+        <p id="schedWarnPlanned"></p>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" id="btnSchedCancel" class="px-4 py-2 rounded-xl text-xs font-bold bg-gray-100 text-gray-700 hover:bg-gray-200">إلغاء (Cancel)</button>
+        <button type="button" id="btnSchedSkipSave" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-600 text-white hover:bg-amber-700">تخطي وحفظ</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 left-5 z-50 hidden items-center gap-2 bg-brand-dark text-white px-4 py-3 rounded-xl shadow-lg text-sm font-bold">
     <i data-lucide="check-circle" class="w-4 h-4 text-brand-lime"></i>
@@ -798,12 +871,12 @@
       '2892': 'محمد جمال',
     };
 
-    const DEFAULT_OPS = [{"id": "op1", "name": "توزيع السماد العضوي", "unit": "م3", "dept": "الزراعة"}, {"id": "op2", "name": "حفر جور الخدمة الشتوية للنخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op3", "name": "تنزيل السماد العضوي للنخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op4", "name": "تنزيل السماد الكيماوي للنخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op5", "name": "عزيق الخدمة الشتوية للنخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op6", "name": "حفر جور الخدمة الشتوية للأشجار", "unit": "شجرة", "dept": "الزراعة"}, {"id": "op7", "name": "تنزيل السماد العضوي للأشجار", "unit": "شجرة", "dept": "الزراعة"}, {"id": "op8", "name": "تنزيل السماد الكيماوي للأشجار", "unit": "شجرة", "dept": "الزراعة"}, {"id": "op9", "name": "عزيق الخدمة الشتوية للأشجار", "unit": "شجرة", "dept": "الزراعة"}, {"id": "op10", "name": "تنزيل السماد العضوي للمحاصيل", "unit": "فدان", "dept": "الزراعة"}, {"id": "op11", "name": "تنزيل السماد الكيماوي للمحاصيل", "unit": "فدان", "dept": "الزراعة"}, {"id": "op12", "name": "تنزيل السماد العضوي للخضار", "unit": "م3", "dept": "الزراعة"}, {"id": "op13", "name": "تنزيل السماد الكيماوي للخضار", "unit": "كجم", "dept": "الزراعة"}, {"id": "op14", "name": "الترديم حول النخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op15", "name": "تربيط الفسائل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op16", "name": "تقليع الفسائل", "unit": "فسيلة", "dept": "الزراعة"}, {"id": "op17", "name": "تجميع الفسائل", "unit": "فسيلة", "dept": "الزراعة"}, {"id": "op18", "name": "نقل وتحميل الفسائل", "unit": "فسيلة", "dept": "الزراعة"}, {"id": "op19", "name": "تقليع الرواكيب الهوائية", "unit": "راكوب", "dept": "الزراعة"}, {"id": "op20", "name": "تجميع الرواكيب", "unit": "راكوب", "dept": "الزراعة"}, {"id": "op21", "name": "نقل وتحميل الرواكيب", "unit": "راكوب", "dept": "الزراعة"}, {"id": "op22", "name": "تجهيز الفسائل للزراعة بالمشتل", "unit": "فسيلة", "dept": "الزراعة"}, {"id": "op23", "name": "تجهيز الرواكيب للزراعة بالمشتل", "unit": "راكوب", "dept": "الزراعة"}, {"id": "op24", "name": "تطهير الفسائل قبل الزراعة", "unit": "فسيلة", "dept": "الزراعة"}, {"id": "op25", "name": "تطهير الرواكيب قبل الزراعة", "unit": "راكوب", "dept": "الزراعة"}, {"id": "op26", "name": "زراعة الفسائل بالمشتل", "unit": "فسيلة", "dept": "الزراعة"}, {"id": "op27", "name": "وضع الرواكيب في أحواض التجذير", "unit": "راكوب", "dept": "الزراعة"}, {"id": "op28", "name": "فرز الرواكيب من أحواض التجذير", "unit": "راكوب", "dept": "الزراعة"}, {"id": "op29", "name": "ري وتسميد الفسائل", "unit": "فسيلة", "dept": "الزراعة"}, {"id": "op30", "name": "فحص الفسائل", "unit": "فسيلة", "dept": "الزراعة"}, {"id": "op31", "name": "تحميل الفسائل", "unit": "فسيلة", "dept": "الزراعة"}, {"id": "op32", "name": "نقل وترتيب الفسائل بالمشتل", "unit": "فسيلة", "dept": "الزراعة"}, {"id": "op33", "name": "غسيل وتطهير الصوب", "unit": "صوبة", "dept": "الزراعة"}, {"id": "op34", "name": "تطهير القصاري لزراعة الفسائل", "unit": "قصرية", "dept": "الزراعة"}, {"id": "op35", "name": "تجهيز التربة لزراعة الفسائل", "unit": "فسيلة", "dept": "الزراعة"}, {"id": "op36", "name": "تدوير النخيل", "unit": "فسيلة", "dept": "الزراعة"}, {"id": "op37", "name": "تقفيل كراتين الشتلات", "unit": "كرتونة", "dept": "الزراعة"}, {"id": "op38", "name": "تعقيم ارض المشتل", "unit": "م2", "dept": "الزراعة"}, {"id": "op39", "name": "صيانة  الفسائل", "unit": "فسيلة", "dept": "الزراعة"}, {"id": "op40", "name": "قص وتقليم الفسائل", "unit": "فسيلة", "dept": "الزراعة"}, {"id": "op41", "name": "فرز وعزل الفسائل", "unit": "فسيلة", "dept": "الزراعة"}, {"id": "op42", "name": "رش الفسائل النخيل بالمغذيات", "unit": "فسيلة", "dept": "الزراعة"}, {"id": "op43", "name": "غسيل وتطهير وتعقيم الصوب", "unit": "صوبة", "dept": "الزراعة"}, {"id": "op44", "name": "تطهير قصارى شتلات الانسجة", "unit": "قصرية", "dept": "الزراعة"}, {"id": "op45", "name": "تجهيز تربه زراعة شتلات الانسجة", "unit": "قصرية", "dept": "الزراعة"}, {"id": "op46", "name": "نقل وترتيب قصارى شتلات الانسجة", "unit": "قصرية", "dept": "الزراعة"}, {"id": "op47", "name": "زراعة وتدوير شتلات الانسجة", "unit": "شتلة", "dept": "الزراعة"}, {"id": "op48", "name": "رى وتسميد شتلات الانسجة", "unit": "شتلة", "dept": "الزراعة"}, {"id": "op49", "name": "فحص شتلات انسجة", "unit": "شتلة", "dept": "الزراعة"}, {"id": "op50", "name": "قص وتقليم شتلات الانسجة", "unit": "شتلة", "dept": "الزراعة"}, {"id": "op51", "name": "فرز وتدريج شتلات الانسجة", "unit": "شتلة", "dept": "الزراعة"}, {"id": "op52", "name": "فرز وعزل شتلات الانسجة", "unit": "شتلة", "dept": "الزراعة"}, {"id": "op53", "name": "تحميل قصارى بيع شتلات الانسجة", "unit": "شتلة", "dept": "الزراعة"}, {"id": "op54", "name": "رش شتلات الانسجة بالمغذيات", "unit": "شتلة", "dept": "الزراعة"}, {"id": "op55", "name": "تكييب الانسجة", "unit": "شتلة", "dept": "الزراعة"}, {"id": "op56", "name": "تربيط الانسجة", "unit": "شتلة", "dept": "الزراعة"}, {"id": "op57", "name": "زراعة شتلات الانسجة", "unit": "شتلة", "dept": "الزراعة"}, {"id": "op58", "name": "زراعة فسائل النخيل", "unit": "فسيلة", "dept": "الزراعة"}, {"id": "op59", "name": "تكييب فسائل النخيل", "unit": "فسيلة", "dept": "الزراعة"}, {"id": "op60", "name": "تقليم النخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op61", "name": "إزالة سبايط النخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op62", "name": "تقليم أشجار الزيتون", "unit": "شجرة", "dept": "الزراعة"}, {"id": "op63", "name": "تطويش الفسائل والرواكيب الهوائية", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op64", "name": "تقليم أشجار الكازورينا", "unit": "شجرة", "dept": "الزراعة"}, {"id": "op65", "name": "تقليم أشجار الليمون", "unit": "شجرة", "dept": "الزراعة"}, {"id": "op66", "name": "تقليم يدوي للنخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op67", "name": "تقليم آلي للنخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op68", "name": "تشويك النخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op69", "name": "تربيط أكواز النخيل", "unit": "كوز", "dept": "الزراعة"}, {"id": "op70", "name": "حصاد وتجميع أكواز النخيل", "unit": "كوز", "dept": "الزراعة"}, {"id": "op71", "name": "تحميل ونقل أكواز النخيل", "unit": "كوز", "dept": "الزراعة"}, {"id": "op72", "name": "تجهيز أكواز النخيل", "unit": "كوز", "dept": "الزراعة"}, {"id": "op73", "name": "نشر وتجفيف أكواز النخيل", "unit": "كوز", "dept": "الزراعة"}, {"id": "op74", "name": "إستخلاص بودرة اللقاح", "unit": "كجم", "dept": "الزراعة"}, {"id": "op75", "name": "خلط وتعبئة مخلوط بودرة اللقاح", "unit": "كجم", "dept": "الزراعة"}, {"id": "op76", "name": "تعبئة بودرة اللقاح", "unit": "كجم", "dept": "الزراعة"}, {"id": "op77", "name": "تلقيح يدوي", "unit": "سباطة", "dept": "الزراعة"}, {"id": "op78", "name": "تلقيح بالتعفير اليدوي", "unit": "سباطة", "dept": "الزراعة"}, {"id": "op79", "name": "تلقيح بالتعفير الآلي", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op80", "name": "تركيب أكياس ورقية للنخيل البرحي", "unit": "كيس", "dept": "الزراعة"}, {"id": "op81", "name": "إزالة أكياس ورقية للنخيل البرحي", "unit": "كيس", "dept": "الزراعة"}, {"id": "op82", "name": "خف وخصي وتطويش سبايط النخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op83", "name": "خف ثمار النخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op84", "name": "تقويس سبايط النخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op85", "name": "تعديل سبايط النخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op86", "name": "تركيب حلقات البرحي", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op87", "name": "تجهيز خيوط التربيط", "unit": "لفة", "dept": "الزراعة"}, {"id": "op88", "name": "خف ثمار النخيل الصغير (بالمقاولة)", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op89", "name": "خف ثمار النخيل الوسط (بالمقاولة)", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op90", "name": "خف ثمار النخيل الكبير (بالمقاولة)", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op91", "name": "تقويس سبايط النخيل الصغير (بالمقاولة)", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op92", "name": "تقويس سبايط النخيل الوسط (بالمقاولة)", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op93", "name": "تقويس سبايط النخيل الكبير (بالمقاولة)", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op94", "name": "تركيب أكياس تغطية النخيل", "unit": "كيس", "dept": "الزراعة"}, {"id": "op95", "name": "إزالة أكياس تغطية النخيل", "unit": "كيس", "dept": "الزراعة"}, {"id": "op96", "name": "تجميع أكياس تغطية النخيل", "unit": "كيس", "dept": "الزراعة"}, {"id": "op97", "name": "فرز أكياس تغطية النخيل", "unit": "كيس", "dept": "الزراعة"}, {"id": "op98", "name": "صيانة أكياس تغطية النخيل", "unit": "كيس", "dept": "الزراعة"}, {"id": "op99", "name": "غسيل أكياس تغطية النخيل", "unit": "كيس", "dept": "الزراعة"}, {"id": "op100", "name": "تحميل ونقل وتوزيع أكياس تغطية النخيل", "unit": "كيس", "dept": "الزراعة"}, {"id": "op101", "name": "حصاد الثمار", "unit": "كجم", "dept": "الزراعة"}, {"id": "op102", "name": "تجميع الثمار", "unit": "كجم", "dept": "الزراعة"}, {"id": "op103", "name": "تحميل ونقل الثمار", "unit": "كجم", "dept": "الزراعة"}, {"id": "op104", "name": "فرز وتعبئة ثمار البرحي", "unit": "كجم", "dept": "الزراعة"}, {"id": "op105", "name": "فرز وتعبئة ثمار المجدول", "unit": "كجم", "dept": "الزراعة"}, {"id": "op106", "name": "فرز وتعبئة ثمار السيوي", "unit": "كجم", "dept": "الزراعة"}, {"id": "op107", "name": "فرز وتعبئة ثمار الصقعي", "unit": "كجم", "dept": "الزراعة"}, {"id": "op108", "name": "فرز وتعبئة ثمار الزيتون", "unit": "كجم", "dept": "الزراعة"}, {"id": "op109", "name": "فرز وتعبئة ثمار الليمون", "unit": "كجم", "dept": "الزراعة"}, {"id": "op110", "name": "وزن ثمار البرحي المنتج النهائي", "unit": "كجم", "dept": "الزراعة"}, {"id": "op111", "name": "تقفيل كراتين ثمار البرحي", "unit": "كرتونة", "dept": "الزراعة"}, {"id": "op112", "name": "خدمة صالة فرز ثمار البرحي", "unit": "كجم", "dept": "الزراعة"}, {"id": "op113", "name": "خدمة صالة فرز ثمار المجدول", "unit": "كجم", "dept": "الزراعة"}, {"id": "op114", "name": "حصاد المحاصيل", "unit": "فدان", "dept": "الزراعة"}, {"id": "op115", "name": "ضم وتجميع المحاصيل", "unit": "فدان", "dept": "الزراعة"}, {"id": "op116", "name": "دراس المحاصيل", "unit": "كجم", "dept": "الزراعة"}, {"id": "op117", "name": "غسيل برانيك الحصاد", "unit": "برنيكة", "dept": "الزراعة"}, {"id": "op118", "name": "تحميل ونقل وتوزيع برانيك الحصاد", "unit": "برنيكة", "dept": "الزراعة"}, {"id": "op119", "name": "نقل السلالم", "unit": "سلم", "dept": "الزراعة"}, {"id": "op120", "name": "نقل البراميل", "unit": "برميل", "dept": "الزراعة"}, {"id": "op121", "name": "نقل مناضد الفرز", "unit": "منضدة", "dept": "الزراعة"}, {"id": "op122", "name": "نقل البلتات", "unit": "بلتة", "dept": "الزراعة"}, {"id": "op123", "name": "صيانة البلتات", "unit": "بلتة", "dept": "الزراعة"}, {"id": "op124", "name": "إزالة الحشائش للنخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op125", "name": "إزالة الحشائش للأشجار", "unit": "شجرة", "dept": "الزراعة"}, {"id": "op126", "name": "إزالة الحشائش بالمشتل", "unit": "فسيلة", "dept": "الزراعة"}, {"id": "op127", "name": "إزالة الحشائش للمحاصيل", "unit": "فدان", "dept": "الزراعة"}, {"id": "op128", "name": "إزالة الحشائش صوب الخضار", "unit": "صوبة", "dept": "الزراعة"}, {"id": "op129", "name": "عزيق الحشائش النخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op130", "name": "عزيق الحشائش الأشجار", "unit": "شجرة", "dept": "الزراعة"}, {"id": "op131", "name": "عزيق الحشائش المحاصيل", "unit": "فدان", "dept": "الزراعة"}, {"id": "op132", "name": "عزيق الحشائش صوب الخضار", "unit": "صوبة", "dept": "الزراعة"}, {"id": "op133", "name": "لم وتجميع المخلفات الزراعية للنخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op134", "name": "لم وتجميع المخلفات الزراعية للأشجار", "unit": "شجرة", "dept": "الزراعة"}, {"id": "op135", "name": "لم وتجميع المخلفات الزراعية بالمشتل", "unit": "فسيلة", "dept": "الزراعة"}, {"id": "op136", "name": "لم وتجميع المخلفات الزراعية صوب الخضار", "unit": "صوبة", "dept": "الزراعة"}, {"id": "op137", "name": "لم وتجميع المخلفات الزراعية بالميكنة", "unit": "م3", "dept": "الميكنة"}, {"id": "op138", "name": "لم وتجميع الثمار التالفة للنخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op139", "name": "لم وتجميع الثمار التالفة للأشجار", "unit": "شجرة", "dept": "الزراعة"}, {"id": "op140", "name": "فرم المخلفات الزراعية", "unit": "م3", "dept": "الميكنة"}, {"id": "op141", "name": "وضع ملش تحت النخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op142", "name": "تصنيع كمبوست", "unit": "م3", "dept": "الزراعة"}, {"id": "op143", "name": "ترطيب الكمبوست", "unit": "مصفوفة", "dept": "الزراعة"}, {"id": "op144", "name": "تقليب الكمبوست", "unit": "مصفوفة", "dept": "الزراعة"}, {"id": "op145", "name": "تحميل الكمبوست", "unit": "م3", "dept": "الزراعة"}, {"id": "op146", "name": "تكسير طبقة صدأ الحديد", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op147", "name": "لم وتجميع الأحجار", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op148", "name": "تجوير النخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op149", "name": "حصر النخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op150", "name": "حصر الفسائل", "unit": "فسيلة", "dept": "الزراعة"}, {"id": "op151", "name": "حصر السبايط", "unit": "سباطة", "dept": "الزراعة"}, {"id": "op152", "name": "تكويد النخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op153", "name": "زراعة نخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op154", "name": "زراعة محاصيل", "unit": "فدان", "dept": "الزراعة"}, {"id": "op155", "name": "زراعة شتلات الخضار", "unit": "شتلة", "dept": "الزراعة"}, {"id": "op156", "name": "تدعيم النخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op157", "name": "تحميل أخشاب الكازورينا", "unit": "طن", "dept": "الزراعة"}, {"id": "op158", "name": "تطعيم الأشجار", "unit": "قلم", "dept": "الزراعة"}, {"id": "op159", "name": "تسجيل بيانات", "unit": "يومية", "dept": "الزراعة"}, {"id": "op160", "name": "متابعة ورعاية زراعات الخضار", "unit": "صوبة", "dept": "الزراعة"}, {"id": "op161", "name": "متابعة تجارب", "unit": "متنوع", "dept": "الزراعة"}, {"id": "op162", "name": "نقل العدد والأدوات", "unit": "متنوع", "dept": "الزراعة"}, {"id": "op163", "name": "صيانة العدد والأدوات", "unit": "متنوع", "dept": "الزراعة"}, {"id": "op164", "name": "تخطيط زراعة", "unit": "فدان", "dept": "الزراعة"}, {"id": "op165", "name": "زراعة اشجار", "unit": "شجرة", "dept": "الزراعة"}, {"id": "op166", "name": "نظافة عامة (إدارة الزراعة)", "unit": "متنوع", "dept": "الزراعة"}, {"id": "op167", "name": "تقليع نخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op168", "name": "حفر جور لزراعة النخيل", "unit": "جورة", "dept": "الزراعة"}, {"id": "op169", "name": "حفر جور لزراعة أشجار", "unit": "جورة", "dept": "الزراعة"}, {"id": "op170", "name": "مهندس ري وتسميد", "unit": "اشراف", "dept": "الصيانة"}, {"id": "op171", "name": "مشرف ري وتسميد", "unit": "اشراف", "dept": "الصيانة"}, {"id": "op172", "name": "عامل ري وتسميد", "unit": "تحويلة", "dept": "الصيانة"}, {"id": "op173", "name": "فني الشبكات", "unit": "قطاع", "dept": "الصيانة"}, {"id": "op174", "name": "صيانة شبكات الري النخيل", "unit": "نخلة", "dept": "الصيانة"}, {"id": "op175", "name": "صيانة شبكات الري الأشجار", "unit": "شجرة", "dept": "الصيانة"}, {"id": "op176", "name": "صيانة شبكات الري مشتل فسائل النخيل", "unit": "فسيلة", "dept": "الصيانة"}, {"id": "op177", "name": "تعديل شبكات الري النخيل", "unit": "نخلة", "dept": "الصيانة"}, {"id": "op178", "name": "تعديل شبكات الري الأشجار", "unit": "شجرة", "dept": "الصيانة"}, {"id": "op179", "name": "تعديل شبكات الري مشتل فسائل النخيل", "unit": "فسيلة", "dept": "الصيانة"}, {"id": "op180", "name": "صيانة نقاطات", "unit": "نقاط", "dept": "الصيانة"}, {"id": "op181", "name": "صيانة بدايات", "unit": "بداية", "dept": "الصيانة"}, {"id": "op182", "name": "غسيل نهايات الغسيل", "unit": "نهاية", "dept": "الصيانة"}, {"id": "op183", "name": "توزيع الأسمدة", "unit": "طن", "dept": "الصيانة"}, {"id": "op184", "name": "نقل مواسير", "unit": "ماسورة", "dept": "الصيانة"}, {"id": "op185", "name": "تجميع ونقل فلاتر", "unit": "فلتر", "dept": "الصيانة"}, {"id": "op186", "name": "تجميع مخلفات الأسمدة", "unit": "متنوع", "dept": "الصيانة"}, {"id": "op187", "name": "تجميع خراطيم الري", "unit": "لفة", "dept": "الصيانة"}, {"id": "op188", "name": "صيانة شبكات الري للمحاصيل", "unit": "مصطبة", "dept": "الصيانة"}, {"id": "op189", "name": "تعديل شبكات الري للمحاصيل", "unit": "مصطبة", "dept": "الصيانة"}, {"id": "op190", "name": "صيانة شبكات الري مشتل شتلات الانسجة", "unit": "شتلة", "dept": "الصيانة"}, {"id": "op191", "name": "تعديل شبكات الري مشتل شتلات الانسجة", "unit": "شتلة", "dept": "الصيانة"}, {"id": "op192", "name": "مهندس وقاية ومكافحة", "unit": "اشراف", "dept": "الفنية"}, {"id": "op193", "name": "مشرف وقاية ومكافحة", "unit": "اشراف", "dept": "الفنية"}, {"id": "op194", "name": "فحص النخيل", "unit": "نخلة", "dept": "الفنية"}, {"id": "op195", "name": "فحص سبايط البلح", "unit": "نخلة", "dept": "الفنية"}, {"id": "op196", "name": "علاج إصابات سوسة النخيل", "unit": "نخلة", "dept": "الفنية"}, {"id": "op197", "name": "تعفير النخيل", "unit": "نخلة", "dept": "الفنية"}, {"id": "op198", "name": "حقن فسائل النخيل", "unit": "فسيلة", "dept": "الفنية"}, {"id": "op199", "name": "تبخير ثمار المجدول", "unit": "طن", "dept": "الفنية"}, {"id": "op200", "name": "رش النخيل بمبيد فطري", "unit": "فدان", "dept": "الفنية"}, {"id": "op201", "name": "رش النخيل بمبيد حشري", "unit": "فدان", "dept": "الفنية"}, {"id": "op202", "name": "رش النخيل بمغذيات", "unit": "فدان", "dept": "الفنية"}, {"id": "op203", "name": "رش الزيتون بمبيد فطري", "unit": "فدان", "dept": "الفنية"}, {"id": "op204", "name": "رش الزيتون بمبيد حشري", "unit": "فدان", "dept": "الفنية"}, {"id": "op205", "name": "رش الزيتون بمغذيات", "unit": "فدان", "dept": "الفنية"}, {"id": "op206", "name": "رش الحشائش", "unit": "فدان", "dept": "الفنية"}, {"id": "op207", "name": "علاج إصابات لفحات النخيل", "unit": "نخلة", "dept": "الفنية"}, {"id": "op208", "name": "مراجعة إصابات سوسة النخيل", "unit": "نخلة", "dept": "الفنية"}, {"id": "op209", "name": "تركيب مصائد", "unit": "مصيدة", "dept": "الفنية"}, {"id": "op210", "name": "صحه عامة", "unit": "متنوع", "dept": "الفنية"}, {"id": "op211", "name": "غسيل سبايط النخيل", "unit": "فدان", "dept": "الفنية"}, {"id": "op212", "name": "غسيل مشتل فسائل النخيل", "unit": "فسيلة", "dept": "الفنية"}, {"id": "op213", "name": "الصيانة مصائد", "unit": "مصيدة", "dept": "الفنية"}, {"id": "op214", "name": "رش المحاصيل بمبيد فطري", "unit": "فدان", "dept": "الفنية"}, {"id": "op215", "name": "رش المحاصيل بمبيد حشري", "unit": "فدان", "dept": "الفنية"}, {"id": "op216", "name": "رش فسائل النخيل بمبيد فطري", "unit": "فسيلة", "dept": "الفنية"}, {"id": "op217", "name": "رش فسائل النخيل بمبيد حشري", "unit": "فسيلة", "dept": "الفنية"}, {"id": "op218", "name": "رش مركبات التجارب", "unit": "لتر", "dept": "الفنية"}, {"id": "op219", "name": "حقن النخيل بمبيد حشري", "unit": "نخلة", "dept": "الفنية"}, {"id": "op220", "name": "حقن النخيل بمبيد فطري", "unit": "نخلة", "dept": "الفنية"}, {"id": "op221", "name": "حقن الزيتون بمبيد حشري", "unit": "شجرة", "dept": "الفنية"}, {"id": "op222", "name": "حقن الزيتون بمبيد فطري", "unit": "شجرة", "dept": "الفنية"}, {"id": "op223", "name": "حقن المحاصيل بمبيد حشري", "unit": "فدان", "dept": "الفنية"}, {"id": "op224", "name": "حقن المحاصيل بمبيد فطري", "unit": "فدان", "dept": "الفنية"}, {"id": "op225", "name": "رش المحاصيل بمغذيات", "unit": "فدان", "dept": "الفنية"}, {"id": "op226", "name": "معاملة تقاوي", "unit": "كجم", "dept": "الفنية"}, {"id": "op227", "name": "حقن شتلات الانسجة", "unit": "شتلة", "dept": "الفنية"}, {"id": "op228", "name": "رش شتلات الانسجة بمبيد فطري", "unit": "شتلة", "dept": "الفنية"}, {"id": "op229", "name": "رش شتلات الانسجة بمبيد حشري", "unit": "شتلة", "dept": "الفنية"}, {"id": "op230", "name": "غسيل مشتل شتلات الانسجة", "unit": "شتلة", "dept": "الفنية"}, {"id": "op231", "name": "فحص فسائل النخيل", "unit": "فسيلة", "dept": "الفنية"}, {"id": "op232", "name": "فحص شتلات الانسجة", "unit": "شتلة", "dept": "الفنية"}];
+    const DEFAULT_OPS = [{"id": "op1", "name": "تقليم النخيل( قص الجريد الجاف )", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op2", "name": "إزالة الحشائش يدوياً", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op3", "name": "تجميع المخلفات بين النخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op4", "name": "نقل المخلفات لخارج القطاعات", "unit": "م3", "dept": "الميكنة"}, {"id": "op5", "name": "تشويك النخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op6", "name": "تلقيح يدوي", "unit": "سباطة", "dept": "الزراعة"}, {"id": "op7", "name": "تلقيح بالتعفير اليدوي", "unit": "سباطة", "dept": "الزراعة"}, {"id": "op8", "name": "تلقيح آلي", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op9", "name": "خف الثمار ( سربنة )", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op10", "name": "خف الثمار ( قص شماريخ )", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op11", "name": "تقويس عذوق النخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op12", "name": "تركيب أكياس التغطية", "unit": "كيس", "dept": "الزراعة"}, {"id": "op13", "name": "حصاد النخيل", "unit": "كجم", "dept": "الزراعة"}, {"id": "op14", "name": "إزالة سبايط النخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op15", "name": "إزالة أكياس تغطية النخيل", "unit": "كيس", "dept": "الزراعة"}, {"id": "op16", "name": "تقليع فسائل النخيل", "unit": "فسيلة", "dept": "الزراعة"}, {"id": "op17", "name": "تقليع الرواكيب الهوائية", "unit": "راكوب", "dept": "الزراعة"}, {"id": "op18", "name": "تقليع نخيل الطفرات", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op19", "name": "نقل السيوي لقطاع ....", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op20", "name": "الحفر للخدمة الشتوية", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op21", "name": "توزيع السماد العضوي", "unit": "م3", "dept": "الزراعة"}, {"id": "op22", "name": "تقليب وترديم كمبوست الخدمة الشتوية", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op23", "name": "رش حشري نوفمبر .....", "unit": "فدان", "dept": "الفنية"}, {"id": "op24", "name": "رش فطري يناير ....", "unit": "فدان", "dept": "الفنية"}, {"id": "op25", "name": "تسميد كيماوي دفعة يناير ....", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op26", "name": "حفر جور الزراعات الجديدة", "unit": "جورة", "dept": "الزراعة"}, {"id": "op27", "name": "توزيع الكمبوست للزراعات الجديدة", "unit": "م3", "dept": "الزراعة"}, {"id": "op28", "name": "تقليب وترديم الكمبوست بالزراعات الجديدة", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op29", "name": "حفر خطوط شبكات الري بالزراعات الجديدة", "unit": "متر", "dept": "الصيانة"}, {"id": "op30", "name": "تنفيذ شبكة ري الزراعات الجديدة", "unit": "فدان", "dept": "الصيانة"}, {"id": "op31", "name": "فرم المخلفات", "unit": "م3", "dept": "الميكنة"}, {"id": "op32", "name": "تقليع الكازورينا", "unit": "شجرة", "dept": "الزراعة"}, {"id": "op33", "name": "حصاد الزيتون", "unit": "كجم", "dept": "الزراعة"}, {"id": "op34", "name": "حصاد الليمون", "unit": "كجم", "dept": "الزراعة"}];
 
     function buildWeeks() {
       const result = [];
-      let cur = new Date(Date.UTC(2026, 11, 16));
-      const limit = new Date(Date.UTC(2027, 11, 31));
+      let cur = new Date(Date.UTC(2026, 10, 1));
+      const limit = new Date(Date.UTC(2027, 9, 31));
       let idx = 1;
       while (cur <= limit) {
         const end = new Date(Math.min(cur.getTime() + 6 * 86400000, limit.getTime()));
@@ -826,7 +899,7 @@
 
     // ضع رابط Google Apps Script Web App هنا قبل الرفع على GitHub/Vercel ليتصل كل الأجهزة تلقائياً:
     const DEFAULT_SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbyMaNtgOyxb1NN2Iy7xm7ehI1Oa1mD0FMtLCSWX1bxxd5_nZ8fR1ChLgH1c-13AwcppCg/exec';
-    const STORAGE_KEY = 'linah_farms_tracker_v4';
+    const STORAGE_KEY = 'linah_farms_tracker_v5';
     const API_URL_KEY = 'linah_farms_sheet_api_url';
     const ROLE_KEY = 'linah_farms_role_v1';
     let currentRole = 'user'; // 'user' | 'admin'
@@ -835,10 +908,11 @@
       departments: [...DEFAULT_DEPTS],
       employees: { ...DEFAULT_EMPLOYEES },
       ops: JSON.parse(JSON.stringify(DEFAULT_OPS)),
+      farmPlans: {},     // { [opId]: { opId, opName, target, fromDate, toDate } }
       sectorTargets: {}, // { [sector]: { [opId__cN]: number } }
       plannedWeeks: {},  // { [sector]: { [opId__cN]: weekId } }
       dismissedAlerts: [],
-      cycleEnabledOps: ["op174", "op194"],
+      cycleEnabledOps: [],
       logs: [],          // { id, weekId, dept, sector, opId, actual, recorderCode, recorderName, createdAt }
     };
 
@@ -852,10 +926,11 @@
             state.departments = Array.isArray(parsed.departments) && parsed.departments.length ? parsed.departments : [...DEFAULT_DEPTS];
             state.employees = parsed.employees && typeof parsed.employees === 'object' ? parsed.employees : { ...DEFAULT_EMPLOYEES };
             state.ops = parsed.ops;
+            state.farmPlans = parsed.farmPlans || {};
             state.sectorTargets = parsed.sectorTargets || {};
             state.plannedWeeks = parsed.plannedWeeks || {};
             state.dismissedAlerts = Array.isArray(parsed.dismissedAlerts) ? parsed.dismissedAlerts : [];
-            state.cycleEnabledOps = Array.isArray(parsed.cycleEnabledOps) ? parsed.cycleEnabledOps : ["op174", "op194"];
+            state.cycleEnabledOps = Array.isArray(parsed.cycleEnabledOps) ? parsed.cycleEnabledOps : [];
             state.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
           }
         }
@@ -952,15 +1027,22 @@
         const data = await res.json();
         if (data && data.ok) {
           if (Array.isArray(data.ops) && data.ops.length) {
+            // Only merge Admin-created custom operations (id starts with op_) — never resurrect old deleted legacy ops
             data.ops.forEach(op => {
-              if (!state.ops.some(x => x.id === op.id)) {
-                if (!state.departments.includes(op.dept)) state.departments.push(op.dept);
+              if (String(op.id || '').startsWith('op_') && !state.ops.some(x => x.id === op.id || x.name === op.name)) {
+                if (op.dept && !state.departments.includes(op.dept)) state.departments.push(op.dept);
                 state.ops.push(op);
               }
             });
           }
           if (data.sectorTargets && typeof data.sectorTargets === 'object') {
             state.sectorTargets = { ...state.sectorTargets, ...data.sectorTargets };
+          }
+          if (data.config && data.config.adminPin && /^\d{6}$/.test(String(data.config.adminPin))) {
+            state.adminPin = String(data.config.adminPin);
+          }
+          if (data.farmPlans && typeof data.farmPlans === 'object') {
+            state.farmPlans = { ...state.farmPlans, ...data.farmPlans };
           }
           if (Array.isArray(data.departments) && data.departments.length) {
             data.departments.forEach(d => { if (d && !state.departments.includes(d)) state.departments.push(d); });
@@ -1130,7 +1212,7 @@
         SECTORS.map(s => `<option value="${s}">قطاع ${s}</option>`).join('');
       secSel.value = SECTORS.includes(prevSec) ? prevSec : 'ALL';
 
-      const opsForDept = deptSel.value === 'ALL' ? state.ops : state.ops.filter(o => o.dept === deptSel.value);
+      const opsForDept = state.ops;
       opSel.innerHTML = '<option value="ALL">جميع العمليات</option>' +
         opsForDept.map(o => `<option value="${o.id}">${o.name}${o.unit ? " (" + o.unit + ")" : ""}</option>`).join('');
       opSel.value = opsForDept.some(o => o.id === prevOp) ? prevOp : 'ALL';
@@ -1171,7 +1253,7 @@
       const q = (document.getElementById('logOpSearch')?.value || '').trim().toLowerCase();
       const opSel = document.getElementById('logOp');
       const prevOp = opSel.value;
-      const deptOps = state.ops.filter(o => o.dept === dept && (!q || o.name.toLowerCase().includes(q) || (o.unit || '').toLowerCase().includes(q)));
+      const deptOps = state.ops.filter(o => (!q || o.name.toLowerCase().includes(q) || (o.unit || '').toLowerCase().includes(q)));
       if (deptOps.length === 0) {
         opSel.innerHTML = '<option value="">لا توجد عمليات مطابقة</option>';
       } else {
@@ -1245,6 +1327,21 @@
         lbl.textContent = '';
         warn.classList.add('hidden');
       }
+      const fp = state.farmPlans[opId];
+      if (fp && Number(fp.target) > 0) {
+        let allocatedOther = 0;
+        Object.keys(state.sectorTargets || {}).forEach(sc => {
+          if (sc === sector) return;
+          allocatedOther += getTargetForCycle(sc, opId, cycle);
+        });
+        const remFarm = Math.max(0, Number(fp.target) - allocatedOther);
+        const fpNote = ` • خطة المزرعة: ${Number(fp.target).toLocaleString('en-US')} (متاح للتوزيع على هذا القطاع: ${remFarm.toLocaleString('en-US')})`;
+        lbl.textContent = (lbl.textContent || '') + fpNote;
+        if (exp > 0 && (allocatedOther + exp) > Number(fp.target) && currentRole !== 'admin') {
+          warn.classList.remove('hidden');
+          warnTxt.textContent = `تنبيه: مجموع تارجت القطاعات (${(allocatedOther + exp).toLocaleString('en-US')}) يتجاوز إجمالي خطة المزرعة (${Number(fp.target).toLocaleString('en-US')})! المتاح لهذا القطاع: ${remFarm.toLocaleString('en-US')}.`;
+        }
+      }
     }
 
     // ── Charts ──
@@ -1263,6 +1360,64 @@
         }
       }, { passive: false });
     }
+
+
+    // ── Native Chart.js Plugin: White Labels Inside Target Bars, Bold Dark Labels Above Actual & Line ──
+    const boldDataLabelsPlugin = {
+      id: 'boldDataLabels',
+      afterDatasetsDraw(chart) {
+        const { ctx } = chart;
+        ctx.save();
+        ctx.font = 'bold 11px Cairo, Inter, sans-serif';
+        ctx.textAlign = 'center';
+        chart.data.datasets.forEach((ds, dsIdx) => {
+          const meta = chart.getDatasetMeta(dsIdx);
+          if (meta.hidden) return;
+          const isLine = ds.type === 'line' || chart.config.type === 'line';
+          const isPct = ds.yAxisID === 'y1' || String(ds.label || '').includes('%');
+          const isTargetBar = !isLine && (String(ds.label || '').includes('المتوقع'));
+
+          meta.data.forEach((el, idx) => {
+            const raw = ds.data[idx];
+            if (raw === null || raw === undefined || Number(raw) === 0) return;
+            const txt = isPct ? `${Number(raw).toFixed(1)}%` : Number(raw).toLocaleString('en-US');
+
+            if (isTargetBar) {
+              // White bold label INSIDE the dark green bar
+              const barBottom = el.base !== undefined ? el.base : chart.chartArea.bottom;
+              const barHeight = Math.abs(barBottom - el.y);
+              if (barHeight >= 22) {
+                ctx.fillStyle = '#FFFFFF';
+                ctx.textBaseline = 'middle';
+                const midY = el.y + Math.min(barHeight / 2, barHeight - 12);
+                ctx.fillText(txt, el.x, midY);
+              } else {
+                ctx.fillStyle = '#005A26';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText(txt, el.x, el.y - 4);
+              }
+            } else if (isLine && isPct) {
+              // Bold % label ABOVE the dot with soft white pill background for crystal clarity
+              const tw = ctx.measureText(txt).width;
+              const lx = el.x;
+              const ly = Math.max(chart.chartArea.top + 10, el.y - 12);
+              ctx.fillStyle = 'rgba(255,255,255,0.9)';
+              ctx.fillRect(lx - tw / 2 - 4, ly - 13, tw + 8, 15);
+              ctx.fillStyle = '#005A26';
+              ctx.textBaseline = 'bottom';
+              ctx.fillText(txt, lx, ly);
+            } else {
+              // Bold dark label ABOVE bar / point
+              ctx.fillStyle = '#1A2E22';
+              ctx.textBaseline = 'bottom';
+              ctx.fillText(txt, el.x, el.y - 6);
+            }
+          });
+        });
+        ctx.restore();
+      }
+    };
+    if (window.Chart) Chart.register(boldDataLabelsPlugin);
 
     function renderDashboard() {
       const { dept, sector, opId, weekId } = getFilters();
@@ -1306,7 +1461,7 @@
       const opAchieved = [];
 
       const activeOnly = filteredOps.filter(op => {
-        const t = filteredSectors.reduce((acc, s) => acc + getTargetFor(s, op.id), 0);
+        const t = filteredSectors.reduce((acc, s) => acc + getTargetFor(s, op.id), 0) || (sector === 'ALL' ? Number(state.farmPlans[op.id]?.target || 0) : 0);
         const a = getActualFor(filteredSectors, op.id, weekId !== 'ALL' ? weekId : null);
         return t > 0 || a > 0;
       });
@@ -1318,7 +1473,8 @@
         document.getElementById('dashTableSubtitle').textContent = `يعرض ${activeOnly.length} عملية مسجلة (مرّر للأسفل لعرض الكل)`;
       }
       shownDashOps.forEach((op, idx) => {
-        const target = filteredSectors.reduce((acc, s) => acc + getTargetFor(s, op.id), 0);
+        const secTgt = filteredSectors.reduce((acc, s) => acc + getTargetFor(s, op.id), 0);
+        const target = (sector === 'ALL' && state.farmPlans[op.id]?.target) ? Number(state.farmPlans[op.id].target) : secTgt;
         const achieved = getActualFor(filteredSectors, op.id, weekId !== 'ALL' ? weekId : null);
         const workedWks = getWorkedWeeksFor(filteredSectors, op.id);
         workedWks.forEach(w => allWorkedWeeksSet.add(w));
@@ -1436,9 +1592,10 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { top: 24 } },
           plugins: { legend: { display: false } },
           scales: {
-            x: { ticks: { font: { family: 'Cairo', size: 11 } } },
+            x: { ticks: { font: { family: 'Cairo', size: 11, weight: 'bold' } } },
             y: { beginAtZero: true }
           }
         }
@@ -1490,9 +1647,10 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { top: 24 } },
           plugins: { legend: { display: false } },
           scales: {
-            x: { ticks: { font: { family: 'Cairo', size: 11 } } },
+            x: { ticks: { font: { family: 'Cairo', size: 11, weight: 'bold' } } },
             y: { beginAtZero: true }
           }
         }
@@ -1540,11 +1698,12 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { position: 'top', labels: { font: { family: 'Cairo' } } } },
+          layout: { padding: { top: 34, left: 6, right: 6 } },
+          plugins: { legend: { display: false } },
           scales: {
-            x: { ticks: { font: { family: 'Cairo', size: 11 } } },
-            y: { beginAtZero: true, position: 'right', title: { display: true, text: 'المتوقع', font: { family: 'Cairo' } } },
-            y1: { beginAtZero: true, max: 100, position: 'left', grid: { drawOnChartArea: false }, title: { display: true, text: 'الإنجاز %', font: { family: 'Cairo' } } }
+            x: { ticks: { font: { family: 'Cairo', size: 11, weight: 'bold' } } },
+            y: { beginAtZero: true, position: 'right', title: { display: true, text: 'المتوقع', font: { family: 'Cairo', weight: 'bold' } } },
+            y1: { beginAtZero: true, max: 115, ticks: { callback: (v) => v <= 100 ? v + '%' : '' }, position: 'left', grid: { drawOnChartArea: false }, title: { display: true, text: 'الإنجاز %', font: { family: 'Cairo', weight: 'bold' } } }
           }
         }
       });
@@ -1612,11 +1771,29 @@
         tbody.querySelectorAll('button[data-del-log]').forEach(btn => {
           btn.addEventListener('click', () => {
             const id = btn.dataset.delLog;
+            const removed = state.logs.find(x => x.id === id);
             state.logs = state.logs.filter(x => x.id !== id);
-            saveState();
             cloudPost({ action: 'deleteLog', id });
+            if (removed) {
+              const cyc = String(removed.cycle || '1');
+              const stillHas = state.logs.some(x => x.sector === removed.sector && x.opId === removed.opId && String(x.cycle || '1') === cyc);
+              if (!stillHas) {
+                const rk = targetKey(removed.opId, cyc);
+                const opObj = state.ops.find(o => o.id === removed.opId);
+                if (state.sectorTargets[removed.sector]) {
+                  delete state.sectorTargets[removed.sector][rk];
+                  if (rk !== removed.opId) delete state.sectorTargets[removed.sector][removed.opId];
+                  if (!Object.keys(state.sectorTargets[removed.sector]).length) delete state.sectorTargets[removed.sector];
+                }
+                if (state.plannedWeeks[removed.sector]) {
+                  delete state.plannedWeeks[removed.sector][rk];
+                }
+                cloudPost({ action: 'deleteTarget', sector: removed.sector, opId: rk, rawOpId: removed.opId, cycle: cyc, opName: opObj ? opObj.name : removed.opId });
+              }
+            }
+            saveState();
             renderAll();
-            showToast('تم حذف السجل');
+            showToast('تم حذف السجل (وتنظيف التارجت إذا لم يتبقَ له فعلي)');
           });
         });
       }
@@ -1661,6 +1838,7 @@
     function renderAll() {
       populateFilterControls();
       populateEntryFormControls();
+      if (typeof renderFarmPlans === 'function') renderFarmPlans();
       renderDashboard();
       renderLogsAndMatrix();
       if (typeof renderAlertsPage === 'function') renderAlertsPage();
@@ -1742,32 +1920,10 @@
       nameInp.value = state.employees[code] || '';
     });
 
-    document.getElementById('logEntryForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const dept = document.getElementById('logDept').value;
-      const sector = document.getElementById('logSector').value;
-      const opId = document.getElementById('logOp').value;
-      const cycle = (Array.isArray(state.cycleEnabledOps) && state.cycleEnabledOps.includes(opId)) ? (document.getElementById('logCycle').value || '1') : '1';
-      const weekId = document.getElementById('logWeek').value;
-      const expectedVal = Number(document.getElementById('logExpected').value);
-      const actualRaw = document.getElementById('logActual').value.trim();
-      const actualVal = actualRaw === '' ? 0 : Math.max(0, Number(actualRaw) || 0);
-      const empCode = document.getElementById('logEmpCode').value.trim();
-      const empName = state.employees[empCode] || document.getElementById('logEmpName').value.trim() || 'غير مسجل';
+    let _pendingSubmitPayload = null;
 
-      if (!opId) { showToast('اختر عملية صالحة أولاً'); return; }
-      const savedExp = getTargetForCycle(sector, opId, cycle);
-      const effectiveExp = (!Number.isNaN(expectedVal) && expectedVal > 0) ? expectedVal : savedExp;
-      const prevAct = getActualForCycle(sector, opId, cycle);
-
-      // Hard cap enforcement for regular users
-      if (effectiveExp > 0 && actualVal > 0 && (prevAct + actualVal) > effectiveExp && currentRole !== 'admin') {
-        const rem = Math.max(0, effectiveExp - prevAct);
-        showToast(`مرفوض: وصلت للحد المتوقع في ${cycleLabel(cycle)}! المتبقي: ${rem.toLocaleString('en-US')}`);
-        updateLiveEntryPct();
-        return;
-      }
-
+    function executeLogSave(p) {
+      const { dept, sector, opId, cycle, weekId, expectedVal, actualVal, empCode, empName, timingStatus, plannedWindow } = p;
       const opObj = state.ops.find(o => o.id === opId);
       const opName = opObj ? opObj.name : opId;
       const unit = opObj ? (opObj.unit || '') : '';
@@ -1779,10 +1935,9 @@
         state.sectorTargets[sector][k] = expectedVal;
         if (!state.plannedWeeks[sector]) state.plannedWeeks[sector] = {};
         if (!state.plannedWeeks[sector][k]) state.plannedWeeks[sector][k] = weekId;
-        sectorTargetPayload = { sector, opId: k, opName, unit, target: expectedVal, cycle, plannedWeekId: state.plannedWeeks[sector][k] };
+        sectorTargetPayload = { sector, opId: k, rawOpId: opId, opName, unit, target: expectedVal, cycle, plannedWeekId: state.plannedWeeks[sector][k] };
       }
 
-      // If actualVal === 0, this is a Plan-only registration!
       if (actualVal === 0 && sectorTargetPayload) {
         saveState();
         cloudPost({ action: 'upsertTarget', ...sectorTargetPayload });
@@ -1804,6 +1959,8 @@
         actual: actualVal,
         recorderCode: empCode,
         recorderName: empName,
+        timingStatus: timingStatus || 'on_time',
+        plannedWindow: plannedWindow || '',
         createdAt: new Date().toISOString(),
       };
       state.logs.push(newLog);
@@ -1816,7 +1973,91 @@
       document.getElementById('logActual').value = '';
       syncExpectedInput();
       renderAll();
-      showToast(`تم حفظ ${cycleLabel(cycle)} بنجاح (${empName})`);
+      showToast(timingStatus === 'early' ? 'تم الحفظ (مع تسجيل تنبيه: قبل الموعد المخطط)' : (timingStatus === 'late' ? 'تم الحفظ (مع تسجيل تنبيه: بعد الموعد المخطط)' : `تم حفظ ${cycleLabel(cycle)} بنجاح (${empName})`));
+    }
+
+    document.getElementById('btnSchedCancel').addEventListener('click', () => {
+      _pendingSubmitPayload = null;
+      document.getElementById('scheduleWarnModal').classList.add('hidden');
+      document.getElementById('scheduleWarnModal').classList.remove('flex');
+    });
+    document.getElementById('btnSchedSkipSave').addEventListener('click', () => {
+      document.getElementById('scheduleWarnModal').classList.add('hidden');
+      document.getElementById('scheduleWarnModal').classList.remove('flex');
+      if (_pendingSubmitPayload) {
+        executeLogSave(_pendingSubmitPayload);
+        _pendingSubmitPayload = null;
+      }
+    });
+
+    document.getElementById('logEntryForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const dept = document.getElementById('logDept').value;
+      const sector = document.getElementById('logSector').value;
+      const opId = document.getElementById('logOp').value;
+      const cycle = (Array.isArray(state.cycleEnabledOps) && state.cycleEnabledOps.includes(opId)) ? (document.getElementById('logCycle').value || '1') : '1';
+      const weekId = document.getElementById('logWeek').value;
+      const expectedVal = Number(document.getElementById('logExpected').value);
+      const actualRaw = document.getElementById('logActual').value.trim();
+      const actualVal = actualRaw === '' ? 0 : Math.max(0, Number(actualRaw) || 0);
+      const empCode = document.getElementById('logEmpCode').value.trim();
+      const empName = state.employees[empCode] || document.getElementById('logEmpName').value.trim() || 'غير مسجل';
+
+      if (!opId) { showToast('اختر عملية صالحة أولاً'); return; }
+
+      // Farm Plan allocation cap check (total across sectors <= farmPlan.target)
+      const fp = state.farmPlans[opId];
+      if (fp && Number(fp.target) > 0 && !Number.isNaN(expectedVal) && expectedVal > 0 && currentRole !== 'admin') {
+        let allocatedOther = 0;
+        Object.keys(state.sectorTargets || {}).forEach(sc => {
+          if (sc === sector) return;
+          allocatedOther += getTargetForCycle(sc, opId, cycle);
+        });
+        if ((allocatedOther + expectedVal) > Number(fp.target)) {
+          const remFarm = Math.max(0, Number(fp.target) - allocatedOther);
+          showToast(`مرفوض: مجموع تارجت القطاعات يتجاوز خطة المزرعة! المتاح لهذا القطاع: ${remFarm.toLocaleString('en-US')}`);
+          updateLiveEntryPct();
+          return;
+        }
+      }
+
+      // Sector cycle cap check
+      const savedExp = getTargetForCycle(sector, opId, cycle);
+      const effectiveExp = (!Number.isNaN(expectedVal) && expectedVal > 0) ? expectedVal : savedExp;
+      const prevAct = getActualForCycle(sector, opId, cycle);
+      if (effectiveExp > 0 && actualVal > 0 && (prevAct + actualVal) > effectiveExp && currentRole !== 'admin') {
+        const rem = Math.max(0, effectiveExp - prevAct);
+        showToast(`مرفوض: وصلت للحد المتوقع في ${cycleLabel(cycle)}! المتبقي: ${rem.toLocaleString('en-US')}`);
+        updateLiveEntryPct();
+        return;
+      }
+
+      // Check Farm Plan Period (Skip check if full-season 2026-11-01 -> 2027-10-31)
+      let timingStatus = 'on_time';
+      let plannedWindow = '';
+      if (fp && fp.fromDate && fp.toDate && !(fp.fromDate === '2026-11-01' && fp.toDate === '2027-10-31')) {
+        const wk = WEEK_MAP[weekId];
+        if (wk) {
+          plannedWindow = `${fp.fromDate} إلى ${fp.toDate}`;
+          if (wk.to < fp.fromDate) timingStatus = 'early';
+          else if (wk.from > fp.toDate) timingStatus = 'late';
+          if (timingStatus !== 'on_time') {
+            _pendingSubmitPayload = { dept, sector, opId, cycle, weekId, expectedVal, actualVal, empCode, empName, timingStatus, plannedWindow };
+            document.getElementById('schedWarnTitle').textContent = timingStatus === 'early' ? 'مش ميعاد العملية دلوقتي حسب خطتك' : 'ميعاد العملية فات حسب خطتك';
+            document.getElementById('schedWarnBody').textContent = timingStatus === 'early'
+              ? 'الأسبوع الذي اخترته يسبق الفترة المحددة في خطة المزرعة لهذه العملية. هل تريد الإلغاء أم التخطي والحفظ (مع تسجيل تنبيه)؟'
+              : 'الأسبوع الذي اخترته يأتي بعد انتهاء الفترة المحددة في خطة المزرعة لهذه العملية. هل تريد الإلغاء أم التخطي والحفظ (مع تسجيل تنبيه)؟';
+            document.getElementById('schedWarnRegistered').textContent = `الأسبوع المختار: ${wk.label} (${wk.from} ← ${wk.to})`;
+            document.getElementById('schedWarnPlanned').textContent = `الموعد المخطط: من ${fp.fromDate} إلى ${fp.toDate}`;
+            document.getElementById('scheduleWarnModal').classList.remove('hidden');
+            document.getElementById('scheduleWarnModal').classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+            return;
+          }
+        }
+      }
+
+      executeLogSave({ dept, sector, opId, cycle, weekId, expectedVal, actualVal, empCode, empName, timingStatus, plannedWindow });
     });
 
     document.getElementById('matrixSearch').addEventListener('input', renderLogsAndMatrix);
@@ -2064,17 +2305,26 @@
       if (!/^\d{6}$/.test(next)) { showToast('رمز الأدمن يجب أن يكون مكوناً من 6 أرقام'); return; }
       state.adminPin = next;
       saveState();
-      showToast('تم تحديث رمز الأدمن');
+      cloudPost({ action: 'setConfig', key: 'adminPin', value: next });
+      showToast('تم تحديث رمز الأدمن وتعميمه على جميع الأجهزة (عبر Google Sheets)');
     });
     document.getElementById('btnExportJson').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const today = new Date().toISOString().slice(0, 10);
+      const payload = {
+        ...state,
+        backupVersion: 'v5',
+        backupDate: new Date().toISOString(),
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'LINAH_Farms_Backup.json';
+      a.download = `LINAH_Farms_Backup_${today}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('تم تحميل النسخة الاحتياطية JSON');
+      const logsCount = Array.isArray(state.logs) ? state.logs.length : 0;
+      const plansCount = state.farmPlans ? Object.keys(state.farmPlans).length : 0;
+      showToast(`تم تحميل الباكاب الكامل (${logsCount} سجل، ${plansCount} خطة مزرعة)`);
     });
     document.getElementById('btnImportJson').addEventListener('click', () => {
       document.getElementById('jsonFileInput').click();
@@ -2083,22 +2333,36 @@
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (ev) => {
+      reader.onload = async (ev) => {
         try {
           const parsed = JSON.parse(ev.target.result);
           if (parsed && Array.isArray(parsed.ops)) {
-            state.departments = parsed.departments || [...DEFAULT_DEPTS];
+            const logsCount = Array.isArray(parsed.logs) ? parsed.logs.length : 0;
+            const plansCount = parsed.farmPlans ? Object.keys(parsed.farmPlans).length : 0;
+            const okConfirm = confirm(`سيتم استبدال البيانات الحالية ببيانات ملف الباكاب (${logsCount} سجل، ${plansCount} خطة مزرعة، ${parsed.ops.length} عملية). هل تريد المتابعة؟`);
+            if (!okConfirm) return;
+            state.departments = Array.isArray(parsed.departments) && parsed.departments.length ? parsed.departments : [...DEFAULT_DEPTS];
+            state.employees = parsed.employees && typeof parsed.employees === 'object' ? { ...DEFAULT_EMPLOYEES, ...parsed.employees } : { ...DEFAULT_EMPLOYEES };
             state.ops = parsed.ops;
-            state.sectorTargets = parsed.sectorTargets || {};
-            state.plannedWeeks = parsed.plannedWeeks || {};
+            state.farmPlans = parsed.farmPlans && typeof parsed.farmPlans === 'object' ? parsed.farmPlans : {};
+            state.sectorTargets = parsed.sectorTargets && typeof parsed.sectorTargets === 'object' ? parsed.sectorTargets : {};
+            state.plannedWeeks = parsed.plannedWeeks && typeof parsed.plannedWeeks === 'object' ? parsed.plannedWeeks : {};
             state.dismissedAlerts = Array.isArray(parsed.dismissedAlerts) ? parsed.dismissedAlerts : [];
-            state.cycleEnabledOps = Array.isArray(parsed.cycleEnabledOps) ? parsed.cycleEnabledOps : ["op174", "op194"];
+            state.cycleEnabledOps = Array.isArray(parsed.cycleEnabledOps) ? parsed.cycleEnabledOps : [];
             state.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
-            if (parsed.adminPin) state.adminPin = String(parsed.adminPin);
+            if (parsed.adminPin && /^\d{6}$/.test(String(parsed.adminPin))) state.adminPin = String(parsed.adminPin);
             saveState();
             closeSettings();
             renderAll();
-            showToast('تمت استعادة النسخة الاحتياطية بنجاح');
+            if (getSheetApiUrl()) {
+              const synced = await cloudPost({ action: 'bulkSync', logs: state.logs, sectorTargets: state.sectorTargets });
+              for (const plan of Object.values(state.farmPlans)) {
+                await cloudPost({ action: 'upsertPlan', plan });
+              }
+              showToast(synced ? 'تمت استعادة الباكاب ورفعه إلى Google Sheets بنجاح' : 'تمت الاستعادة محلياً — اضغط مزامنة أو رفع الكل للشيت للتأكيد');
+            } else {
+              showToast('تمت استعادة الباكاب الكامل بنجاح');
+            }
           } else {
             showToast('ملف JSON غير صالح');
           }
@@ -2176,6 +2440,7 @@
             cloudPost({ action: 'deleteDept', name });
             populateFilterControls();
             populateEntryFormControls();
+      if (typeof renderFarmPlans === 'function') renderFarmPlans();
             renderAdminPanel();
             showToast('تم حذف الإدارة');
           });
@@ -2203,9 +2468,12 @@
               <td class="px-3 py-2 font-bold text-brand-dark">${o.name}</td>
               <td class="px-3 py-2">${o.unit || '—'}</td>
               <td class="px-3 py-2 text-center">
-                <button type="button" data-toggle-cycle="${o.id}" class="px-3 py-1 rounded-lg text-[11px] font-bold transition ${isOn ? 'bg-brand-green text-white hover:bg-rose-600' : 'bg-gray-100 text-gray-700 hover:bg-emerald-100'}">
-                  ${isOn ? 'مفعّل (اضغط للإلغاء)' : 'تفعيل الدورات'}
-                </button>
+                <div class="inline-flex items-center gap-1.5">
+                  <button type="button" data-toggle-cycle="${o.id}" class="px-3 py-1 rounded-lg text-[11px] font-bold transition ${isOn ? 'bg-brand-green text-white hover:bg-rose-600' : 'bg-gray-100 text-gray-700 hover:bg-emerald-100'}">
+                    ${isOn ? 'مفعّل (اضغط للإلغاء)' : 'تفعيل الدورات'}
+                  </button>
+                  <button type="button" data-del-op="${o.id}" class="text-rose-600 hover:bg-rose-50 p-1 rounded-lg" title="حذف هذه العملية نهائياً"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
               </td>
             </tr>
           `;
@@ -2391,6 +2659,7 @@
       document.getElementById('adminDeptName').value = '';
       populateFilterControls();
       populateEntryFormControls();
+      if (typeof renderFarmPlans === 'function') renderFarmPlans();
       renderAdminPanel();
       showToast(`تمت إضافة إدارة: ${name}`);
     });
@@ -2487,6 +2756,39 @@
         });
       });
 
+      // 4. Farm-Level Plan due / overdue / approaching reminders
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const in7 = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+      Object.values(state.farmPlans || {}).forEach(fp => {
+        const opObj = state.ops.find(o => o.id === fp.opId);
+        const opName = opObj ? opObj.name : (fp.opName || fp.opId);
+        const actTotal = getActualFor(SECTORS, fp.opId);
+        if (actTotal === 0 && fp.fromDate && !(fp.fromDate === '2026-11-01' && fp.toDate === '2027-10-31')) {
+          if (todayStr > fp.toDate) {
+            alerts.push({ id: `fplate__${fp.opId}`, type: 'done', title: `فات موعد خطة المزرعة — ${opName}`, desc: `الفترة المخططة: من ${fp.fromDate} إلى ${fp.toDate} • المتوقع: ${Number(fp.target).toLocaleString('en-US')} • لم يُسجل فعلي بعد.` });
+          } else if (todayStr >= fp.fromDate) {
+            alerts.push({ id: `fpnow__${fp.opId}`, type: 'upcoming', title: `حان موعد بدء عملية (خطة المزرعة) — ${opName}`, desc: `الفترة المخططة: من ${fp.fromDate} إلى ${fp.toDate} • المتوقع: ${Number(fp.target).toLocaleString('en-US')}.` });
+          } else if (in7 >= fp.fromDate) {
+            alerts.push({ id: `fpsoon__${fp.opId}`, type: 'upcoming', title: `قرب موعد بدء عملية — ${opName}`, desc: `تبدأ في ${fp.fromDate} وحتى ${fp.toDate} • المتوقع: ${Number(fp.target).toLocaleString('en-US')}.` });
+          }
+        }
+      });
+
+      // 5. Out-of-schedule recorded logs (Early / Late)
+      state.logs.forEach(l => {
+        if (l.timingStatus === 'early' || l.timingStatus === 'late') {
+          const w = WEEK_MAP[l.weekId] || { label: l.weekId, from: '' };
+          const opName = state.ops.find(o => o.id === l.opId)?.name || l.opName || l.opId;
+          const lbl = l.timingStatus === 'early' ? 'تم التسجيل قبل الموعد المخطط' : 'تم التسجيل بعد الموعد المخطط';
+          alerts.push({
+            id: `timing__${l.id}`,
+            type: l.timingStatus === 'late' ? 'done' : 'upcoming',
+            title: `${lbl} — قطاع ${l.sector}`,
+            desc: `${opName} • سُجّلت في ${w.label} (${w.from}) والمفروض في الفترة: ${l.plannedWindow || '—'} • الفعلي: ${Number(l.actual).toLocaleString('en-US')}.`
+          });
+        }
+      });
+
       return alerts.filter(a => !state.dismissedAlerts.includes(a.id));
     }
 
@@ -2556,6 +2858,105 @@
       saveState();
       renderAlertsPage();
       showToast('تمت إعادة إظهار جميع التنبيهات');
+    });
+
+
+    // ── Farm-Level Seasonal Plans ──
+    function populatePlanSelect() {
+      const sel = document.getElementById('planOpSelect');
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = state.ops.map(o => `<option value="${o.id}">${o.name}${o.unit ? ' (' + o.unit + ')' : ''}</option>`).join('');
+      if (state.ops.some(o => o.id === prev)) sel.value = prev;
+    }
+
+    function renderFarmPlans() {
+      populatePlanSelect();
+      const wrap = document.getElementById('farmPlansListWrap');
+      const body = document.getElementById('farmPlansBody');
+      if (!wrap || !body) return;
+      const list = Object.values(state.farmPlans || {});
+      if (!list.length) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      body.innerHTML = list.map(p => `
+        <tr class="hover:bg-brand-mint/30">
+          <td class="px-3 py-2 font-bold text-brand-dark">${p.opName || p.opId}</td>
+          <td class="px-3 py-2 font-extrabold text-brand-green">${Number(p.target).toLocaleString('en-US')}</td>
+          <td class="px-3 py-2 text-gray-600">${p.fromDate || '—'}</td>
+          <td class="px-3 py-2 text-gray-600">${p.toDate || '—'}</td>
+          <td class="px-3 py-2 text-center">
+            ${currentRole === 'admin'
+              ? `<div class="inline-flex items-center gap-1">
+                  <button type="button" data-edit-plan="${p.opId}" class="text-brand-green hover:bg-emerald-50 p-1 rounded-lg" title="تعديل الخطة أو التارجت"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                  <button type="button" data-del-plan="${p.opId}" class="text-rose-600 hover:bg-rose-50 p-1 rounded-lg" title="حذف الخطة"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>`
+              : `<span class="text-[10px] text-gray-400">محفوظ</span>`}
+          </td>
+        </tr>
+      `).join('');
+      body.querySelectorAll('button[data-edit-plan]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = state.farmPlans[btn.dataset.editPlan];
+          if (!p) return;
+          document.getElementById('planOpSelect').value = p.opId;
+          document.getElementById('planTarget').value = Number(p.target) || '';
+          if (p.fromDate) document.getElementById('planFromDate').value = p.fromDate;
+          if (p.toDate) document.getElementById('planToDate').value = p.toDate;
+          document.getElementById('planTarget').focus();
+          showToast('تم تحميل الخطة للتعديل — عدّل القيمة واضغط حفظ خطة المزرعة');
+        });
+      });
+      body.querySelectorAll('button[data-del-plan]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const opId = btn.dataset.delPlan;
+          const opName = state.farmPlans[opId]?.opName || '';
+          delete state.farmPlans[opId];
+          saveState();
+          cloudPost({ action: 'deletePlan', opId, opName });
+          renderFarmPlans();
+          renderDashboard();
+          showToast('تم حذف خطة المزرعة');
+        });
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('farmPlanForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const opId = document.getElementById('planOpSelect').value;
+      const opObj = state.ops.find(o => o.id === opId);
+      const target = Math.max(1, Number(document.getElementById('planTarget').value) || 0);
+      const fromDate = document.getElementById('planFromDate').value || '2026-11-01';
+      const toDate = document.getElementById('planToDate').value || '2027-10-31';
+      if (!opObj || target <= 0) return;
+      const plan = { opId, opName: opObj.name, target, fromDate, toDate };
+      state.farmPlans[opId] = plan;
+      saveState();
+      cloudPost({ action: 'upsertPlan', plan });
+      document.getElementById('planTarget').value = '';
+      renderFarmPlans();
+      renderDashboard();
+      showToast(`تم حفظ خطة المزرعة: ${opObj.name}`);
+    });
+
+    // Delegate Delete Operation button inside Admin Panel
+    document.getElementById('adminCycleOpsBody').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-del-op]');
+      if (!btn) return;
+      const id = btn.dataset.delOp;
+      const opObj = state.ops.find(o => o.id === id);
+      if (!opObj) return;
+      state.ops = state.ops.filter(o => o.id !== id);
+      state.cycleEnabledOps = (state.cycleEnabledOps || []).filter(x => x !== id);
+      delete state.farmPlans[id];
+      saveState();
+      cloudPost({ action: 'deleteOp', id, name: opObj.name });
+      renderAll();
+      renderAdminPanel();
+      showToast(`تم حذف العملية: ${opObj.name}`);
     });
 
     // ── Init ──
