@@ -800,6 +800,11 @@
           <input id="editLogActual" type="number" min="0" class="w-full border border-emerald-200 rounded-xl px-3 py-2 text-xs font-bold" />
         </div>
         <div class="sm:col-span-2">
+          <label for="editLogTarget" class="block text-xs font-bold text-brand-dark mb-1">المتوقع للقطاع (التارجت) — تعديل أو إضافة</label>
+          <input id="editLogTarget" type="number" min="0" placeholder="أدخل تارجت القطاع" class="w-full border border-emerald-300 bg-emerald-50/40 rounded-xl px-3 py-2 text-xs font-extrabold text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green" />
+          <p class="text-[11px] text-gray-500 mt-1">أي تعديل هنا يحدّث تارجت هذا القطاع لهذه العملية والدورة ويُزامَن مباشرة مع Google Sheets.</p>
+        </div>
+        <div class="sm:col-span-2">
           <label for="editLogOp" class="block text-xs font-bold text-gray-700 mb-1">العملية</label>
           <select id="editLogOp" class="w-full border border-emerald-200 rounded-xl px-3 py-2 text-xs font-bold bg-brand-surface"></select>
         </div>
@@ -931,7 +936,10 @@
             state.plannedWeeks = parsed.plannedWeeks || {};
             state.dismissedAlerts = Array.isArray(parsed.dismissedAlerts) ? parsed.dismissedAlerts : [];
             state.cycleEnabledOps = Array.isArray(parsed.cycleEnabledOps) ? parsed.cycleEnabledOps : [];
-            state.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
+            state.logs = Array.isArray(parsed.logs) ? parsed.logs.map(l => {
+              const op = findOpMatch(l.opId, l.opName);
+              return op ? { ...l, opId: op.id, opName: op.name, unit: op.unit || l.unit || '' } : l;
+            }) : [];
           }
         }
         const savedRole = localStorage.getItem(ROLE_KEY);
@@ -1042,7 +1050,20 @@
             state.adminPin = String(data.config.adminPin);
           }
           if (data.farmPlans && typeof data.farmPlans === 'object') {
-            state.farmPlans = { ...state.farmPlans, ...data.farmPlans };
+            const normPlans = {};
+            Object.entries(data.farmPlans).forEach(([k, pl]) => {
+              if (!pl || typeof pl !== 'object') return;
+              const opMatch = findOpMatch(pl.opId || k, pl.opName);
+              const cleanKey = opMatch ? opMatch.id : k;
+              normPlans[cleanKey] = {
+                ...pl,
+                opId: cleanKey,
+                opName: opMatch ? opMatch.name : (pl.opName || k),
+                fromDate: fmtDateOnly(pl.fromDate),
+                toDate: fmtDateOnly(pl.toDate),
+              };
+            });
+            state.farmPlans = { ...state.farmPlans, ...normPlans };
           }
           if (Array.isArray(data.departments) && data.departments.length) {
             data.departments.forEach(d => { if (d && !state.departments.includes(d)) state.departments.push(d); });
@@ -1052,7 +1073,7 @@
           }
           if (Array.isArray(data.targetList) && data.targetList.length) {
             data.targetList.forEach(t => {
-              let op = state.ops.find(o => o.id === t.opId) || (t.opName ? state.ops.find(o => o.name === t.opName) : null);
+              let op = findOpMatch(t.opId, t.opName);
               if (op) {
                 if (!state.sectorTargets[t.sector]) state.sectorTargets[t.sector] = {};
                 state.sectorTargets[t.sector][op.id] = Number(t.target) || 0;
@@ -1061,7 +1082,7 @@
           }
           if (Array.isArray(data.logs)) {
             state.logs = data.logs.map(l => {
-              let op = state.ops.find(o => o.id === l.opId) || (l.opName ? state.ops.find(o => o.name === l.opName) : null);
+              let op = findOpMatch(l.opId, l.opName);
               return {
                 ...l,
                 opId: op ? op.id : (l.opId || ''),
@@ -1129,6 +1150,36 @@
       if (m[k] !== undefined) return Number(m[k]) || 0;
       if (String(cycle) === '1' && m[opId] !== undefined) return Number(m[opId]) || 0;
       return 0;
+    }
+
+    function normOpText(s) {
+      return String(s || '')
+        .replace(/[\u200B-\u200F\uFEFF]/g, '')
+        .replace(/\s*\(\s*/g, '(')
+        .replace(/\s*\)\s*/g, ')')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function findOpMatch(opId, opName) {
+      const idStr = String(opId || '').trim();
+      const nameStr = String(opName || '').trim();
+      if (idStr) {
+        const byId = state.ops.find(o => o.id === idStr);
+        if (byId) return byId;
+      }
+      const candidates = [nameStr, idStr].filter(Boolean).map(normOpText);
+      for (const c of candidates) {
+        const m = state.ops.find(o => normOpText(o.name) === c);
+        if (m) return m;
+        // Try matching after stripping a trailing (unit)
+        const stripped = c.replace(/\([^()]*\)$/, '').trim();
+        if (stripped) {
+          const m2 = state.ops.find(o => normOpText(o.name) === stripped);
+          if (m2) return m2;
+        }
+      }
+      return null;
     }
 
     function getTargetFor(sector, opId) {
@@ -1557,7 +1608,7 @@
         } else {
           swBody.innerHTML = secLogs.map(l => {
             const w = WEEK_MAP[l.weekId] || { label: l.weekId, from: '', to: '' };
-            const _opObj = state.ops.find(o => o.id === l.opId);
+            const _opObj = findOpMatch(l.opId, l.opName);
           const opName = _opObj ? `${_opObj.name}${_opObj.unit ? ' (' + _opObj.unit + ')' : ''}` : l.opId;
             return `
               <tr class="hover:bg-brand-mint/30">
@@ -2004,6 +2055,20 @@
       const empName = state.employees[empCode] || document.getElementById('logEmpName').value.trim() || 'غير مسجل';
 
       if (!opId) { showToast('اختر عملية صالحة أولاً'); return; }
+
+      // Required sector target check (prevent saving actual without a sector target)
+      const savedExpPre = getTargetForCycle(sector, opId, cycle);
+      const effectiveExpPre = (!Number.isNaN(expectedVal) && expectedVal > 0) ? expectedVal : savedExpPre;
+      if (effectiveExpPre <= 0) {
+        const expEl = document.getElementById('logExpected');
+        if (expEl) {
+          expEl.focus();
+          expEl.classList.add('ring-2', 'ring-red-400', 'border-red-400');
+          setTimeout(() => expEl.classList.remove('ring-2', 'ring-red-400', 'border-red-400'), 2500);
+        }
+        showToast(`أدخل المتوقع (التارجت) لقطاع ${sector} أولاً قبل الحفظ`);
+        return;
+      }
 
       // Farm Plan allocation cap check (total across sectors <= farmPlan.target)
       const fp = state.farmPlans[opId];
@@ -2595,6 +2660,9 @@
       document.getElementById('editLogOp').innerHTML = state.ops.map(o => `<option value="${o.id}">${o.name}${o.unit ? ' (' + o.unit + ')' : ''}</option>`).join('');
       document.getElementById('editLogOp').value = l.opId;
       document.getElementById('editLogActual').value = Number(l.actual) || 0;
+      const curCycle = l.cycle || '1';
+      document.getElementById('editLogTarget').value = getTargetForCycle(l.sector, l.opId, curCycle) || '';
+      document.getElementById('editLogModal').dataset.cycle = curCycle;
       document.getElementById('editLogEmpCode').value = l.recorderCode || '';
       document.getElementById('editLogEmpName').value = l.recorderName || '';
       document.getElementById('editLogModal').classList.remove('hidden');
@@ -2606,6 +2674,14 @@
     };
     document.getElementById('closeEditLogModal').addEventListener('click', closeEditLog);
     document.getElementById('cancelEditLog').addEventListener('click', closeEditLog);
+    const syncEditLogTargetInput = () => {
+      const sc = document.getElementById('editLogSector').value;
+      const oid = document.getElementById('editLogOp').value;
+      const cy = document.getElementById('editLogModal').dataset.cycle || '1';
+      document.getElementById('editLogTarget').value = getTargetForCycle(sc, oid, cy) || '';
+    };
+    document.getElementById('editLogSector').addEventListener('change', syncEditLogTargetInput);
+    document.getElementById('editLogOp').addEventListener('change', syncEditLogTargetInput);
     document.getElementById('editLogEmpCode').addEventListener('input', (e) => {
       const code = e.target.value.trim();
       if (state.employees[code]) document.getElementById('editLogEmpName').value = state.employees[code];
@@ -2629,8 +2705,32 @@
         recorderName: document.getElementById('editLogEmpName').value.trim(),
       };
       state.logs[idx] = updated;
+      const editCycle = updated.cycle || document.getElementById('editLogModal').dataset.cycle || '1';
+      const targetRaw = document.getElementById('editLogTarget').value.trim();
+      const targetVal = targetRaw === '' ? NaN : Number(targetRaw);
+      let targetPayload = null;
+      if (!Number.isNaN(targetVal) && targetVal > 0) {
+        const k = targetKey(updated.opId, editCycle);
+        if (!state.sectorTargets[updated.sector]) state.sectorTargets[updated.sector] = {};
+        state.sectorTargets[updated.sector][k] = targetVal;
+        if (!state.plannedWeeks[updated.sector]) state.plannedWeeks[updated.sector] = {};
+        if (!state.plannedWeeks[updated.sector][k]) state.plannedWeeks[updated.sector][k] = updated.weekId;
+        targetPayload = {
+          sector: updated.sector,
+          opId: k,
+          rawOpId: updated.opId,
+          opName: updated.opName,
+          unit: updated.unit,
+          target: targetVal,
+          cycle: editCycle,
+          plannedWeekId: state.plannedWeeks[updated.sector][k],
+        };
+      }
       saveState();
       cloudPost({ action: 'updateLog', log: updated });
+      if (targetPayload) {
+        cloudPost({ action: 'upsertTarget', ...targetPayload });
+      }
       closeEditLog();
       renderAll();
       renderAdminPanel();
@@ -2870,6 +2970,21 @@
       if (state.ops.some(o => o.id === prev)) sel.value = prev;
     }
 
+    function fmtDateOnly(val) {
+      if (!val) return '';
+      const s = String(val).trim();
+      const mIso = s.match(/^(\d{4}-\d{2}-\d{2})/);
+      if (mIso) return mIso[1];
+      const d = new Date(s);
+      if (!Number.isNaN(d.getTime())) {
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+      return s;
+    }
+
     function renderFarmPlans() {
       populatePlanSelect();
       const wrap = document.getElementById('farmPlansListWrap');
@@ -2885,8 +3000,8 @@
         <tr class="hover:bg-brand-mint/30">
           <td class="px-3 py-2 font-bold text-brand-dark">${p.opName || p.opId}</td>
           <td class="px-3 py-2 font-extrabold text-brand-green">${Number(p.target).toLocaleString('en-US')}</td>
-          <td class="px-3 py-2 text-gray-600">${p.fromDate || '—'}</td>
-          <td class="px-3 py-2 text-gray-600">${p.toDate || '—'}</td>
+          <td class="px-3 py-2 text-gray-600 font-semibold whitespace-nowrap" dir="ltr">${fmtDateOnly(p.fromDate) || '—'}</td>
+          <td class="px-3 py-2 text-gray-600 font-semibold whitespace-nowrap" dir="ltr">${fmtDateOnly(p.toDate) || '—'}</td>
           <td class="px-3 py-2 text-center">
             ${currentRole === 'admin'
               ? `<div class="inline-flex items-center gap-1">
@@ -2903,8 +3018,8 @@
           if (!p) return;
           document.getElementById('planOpSelect').value = p.opId;
           document.getElementById('planTarget').value = Number(p.target) || '';
-          if (p.fromDate) document.getElementById('planFromDate').value = p.fromDate;
-          if (p.toDate) document.getElementById('planToDate').value = p.toDate;
+          if (p.fromDate) document.getElementById('planFromDate').value = fmtDateOnly(p.fromDate);
+          if (p.toDate) document.getElementById('planToDate').value = fmtDateOnly(p.toDate);
           document.getElementById('planTarget').focus();
           showToast('تم تحميل الخطة للتعديل — عدّل القيمة واضغط حفظ خطة المزرعة');
         });
