@@ -183,13 +183,19 @@
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-emerald-100 shadow-sm flex items-center justify-between">
-          <div>
-            <p class="text-xs font-bold text-amber-700 mb-1">إجمالي المتبقي</p>
-            <p id="kpiRemaining" class="text-2xl sm:text-3xl font-extrabold text-amber-700">0</p>
-            <p id="kpiPctRem" class="text-xs text-gray-500 mt-1">نسبة المتبقي: 0.0%</p>
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-emerald-100 shadow-sm flex items-center justify-between gap-3">
+          <div class="flex-1">
+            <p class="text-xs font-bold text-red-700 mb-1">إجمالي المتبقي</p>
+            <div class="flex items-baseline gap-2 flex-wrap">
+              <p id="kpiRemaining" class="text-2xl sm:text-3xl font-extrabold text-red-600">0</p>
+              <span id="kpiPctRem" class="text-sm font-extrabold px-2 py-0.5 rounded-full bg-red-100 text-red-700">0.0%</span>
+            </div>
+            <div class="w-full max-w-[180px] h-2 bg-gray-100 rounded-full mt-2 overflow-hidden">
+              <div id="kpiRemBar" class="h-full bg-red-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <p class="text-[11px] text-gray-500 mt-1">من إجمالي المتوقع</p>
           </div>
-          <div class="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-600 shrink-0">
+          <div class="w-12 h-12 rounded-2xl bg-red-50 flex items-center justify-center text-red-500 shrink-0">
             <i data-lucide="hourglass" class="w-6 h-6"></i>
           </div>
         </div>
@@ -234,12 +240,12 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-brand-dark">القطاعات: إجمالي المتوقع ونسب الإنجاز %</h2>
-            <p class="text-[11px] text-gray-500">يتأثر تلقائياً بفلتر الإدارة والعملية</p>
+            <p class="text-[11px] text-gray-500">النسبة = المنجز ÷ مستهدف القطاع من العمليات المسجّلة له — مرّر على العمود لمعرفة التفاصيل</p>
           </div>
           <div class="flex items-center gap-3 text-xs font-extrabold text-brand-dark flex-wrap">
             <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-brand-green inline-block"></span>إجمالي المتوقع</span>
             <span class="inline-flex items-center gap-1.5"><span class="w-4 h-1 rounded bg-brand-lime inline-block"></span>نسبة الإنجاز %</span>
-            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-lime-100 text-brand-dark">15 قطاعاً</span>
+            <span id="sectorsCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-lime-100 text-brand-dark">15 قطاعاً</span>
           </div>
         </div>
         <div id="sectorsChartScroll" class="chart-scroll pb-2">
@@ -278,6 +284,32 @@
               </tr>
             </thead>
             <tbody id="dashTableBody" class="divide-y divide-emerald-50"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sector Summary Table (separate from the operations summary) -->
+      <div id="sectorSummaryCard" class="bg-white rounded-2xl border border-emerald-100 shadow-sm overflow-hidden">
+        <div class="px-4 sm:px-5 py-4 border-b border-emerald-100 bg-brand-surface">
+          <h2 class="text-sm sm:text-base font-extrabold text-brand-dark">ملخص نسب الإنجاز والمتبقي حسب القطاع</h2>
+          <p id="sectorSummarySubtitle" class="text-xs text-gray-600">—</p>
+        </div>
+        <div class="overflow-x-auto overflow-y-auto max-h-[460px]">
+          <table class="w-full text-xs sm:text-sm text-right">
+            <thead class="bg-brand-green text-white text-xs sticky top-0 z-10">
+              <tr>
+                <th class="px-3 sm:px-4 py-3 font-bold">#</th>
+                <th class="px-3 sm:px-4 py-3 font-bold">القطاع</th>
+                <th class="px-3 sm:px-4 py-3 font-bold">العمليات المسجّلة (فعلي / متوقع)</th>
+                <th class="px-3 sm:px-4 py-3 font-bold">المتوقع</th>
+                <th class="px-3 sm:px-4 py-3 font-bold">إجمالي الفعلي</th>
+                <th class="px-3 sm:px-4 py-3 font-bold">نسبة الإنجاز %</th>
+                <th class="px-3 sm:px-4 py-3 font-bold">المتبقي</th>
+                <th class="px-3 sm:px-4 py-3 font-bold">نسبة المتبقي %</th>
+                <th class="px-3 sm:px-4 py-3 font-bold text-center">الحالة</th>
+              </tr>
+            </thead>
+            <tbody id="sectorSummaryBody" class="divide-y divide-emerald-50"></tbody>
           </table>
         </div>
       </div>
@@ -414,9 +446,19 @@
             </div>
 
             <!-- 6. Week (Planned or Actual) -->
-            <div>
-              <label for="logWeek" class="block text-xs font-bold text-brand-dark mb-1">6. الأسبوع (خطة مسبقة أو تنفيذ فعلي)</label>
-              <select id="logWeek" required class="w-full border border-emerald-300 rounded-xl px-3 py-2.5 text-sm font-bold bg-brand-surface text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green"></select>
+            <div class="sm:col-span-2">
+              <label for="logWeek" class="block text-xs font-bold text-brand-dark mb-1">6. الأسابيع — من أسبوع بداية إلى أسبوع نهاية</label>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <span class="block text-[10px] font-bold text-gray-500 mb-0.5">أسبوع البداية</span>
+                  <select id="logWeek" required class="w-full border border-emerald-300 rounded-xl px-3 py-2.5 text-sm font-bold bg-brand-surface text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green"></select>
+                </div>
+                <div>
+                  <span class="block text-[10px] font-bold text-gray-500 mb-0.5">أسبوع النهاية</span>
+                  <select id="logWeekEnd" required class="w-full border border-emerald-300 rounded-xl px-3 py-2.5 text-sm font-bold bg-brand-surface text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green"></select>
+                </div>
+              </div>
+              <p id="logWeeksInfo" class="mt-1.5 text-[11px] font-bold text-brand-green leading-relaxed"></p>
             </div>
 
             <!-- 7. Actual Achieved (Optional so plans can be registered ahead!) -->
@@ -525,7 +567,7 @@
       </div>
 
       <!-- Alert Summary Counters -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 flex items-center justify-between">
           <div>
             <p class="text-xs font-bold text-rose-700">مكتملة (100%)</p>
@@ -553,6 +595,13 @@
             <p id="alertCountNear" class="text-2xl font-extrabold text-brand-dark mt-1">0</p>
           </div>
           <i data-lucide="trending-up" class="w-7 h-7 text-brand-green"></i>
+        </div>
+        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-indigo-800">تسجيل خارج الموعد (محتسب كإنجاز)</p>
+            <p id="alertCountTiming" class="text-2xl font-extrabold text-indigo-900 mt-1">0</p>
+          </div>
+          <i data-lucide="calendar-check" class="w-7 h-7 text-indigo-500"></i>
         </div>
       </div>
 
@@ -614,6 +663,22 @@
             </table>
           </div>
         </div>
+      </div>
+
+      <!-- Manage Sectors (Admin Only) -->
+      <div class="bg-white rounded-2xl border border-emerald-100 shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-brand-dark">إدارة القطاعات (إضافة / حذف)</h3>
+            <p class="text-xs text-gray-600">أي تغيير هنا يظهر تلقائياً عند كل المستخدمين — حذف القطاع يحذف أهدافه وسجلاته أيضاً</p>
+          </div>
+          <span id="adminSectorsCount" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-lime-100 text-brand-dark"></span>
+        </div>
+        <div class="flex gap-2">
+          <input id="adminSectorInput" type="text" placeholder="رقم / اسم القطاع الجديد (مثال: 34)" class="flex-1 border border-emerald-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-brand-green" />
+          <button type="button" id="btnAddSector" class="px-4 py-2 rounded-xl text-xs font-bold bg-brand-green text-white hover:bg-brand-dark">إضافة قطاع</button>
+        </div>
+        <div id="adminSectorsChips" class="flex flex-wrap gap-2"></div>
       </div>
 
       <!-- Manage Cycle-Enabled Operations (Admin Only) -->
@@ -856,7 +921,8 @@
 
   <script>
     // ── Constants ──
-    const SECTORS = ['01', '03', '06', '21', '22', '24', '25', '26', '27', '28', '29', '30', '31', '32', '33'];
+    const DEFAULT_SECTORS = ['01', '03', '06', '21', '22', '24', '25', '26', '27', '28', '29', '30', '31', '32', '33'];
+    let SECTORS = DEFAULT_SECTORS.slice();
     const CYCLE_LABELS = { '1': 'الدورة الأولى', '2': 'الدورة الثانية', '3': 'الدورة الثالثة', '4': 'الدورة الرابعة' };
     const cycleLabel = (c) => CYCLE_LABELS[String(c || '1')] || `الدورة ${c}`;
     const targetKey = (opId, cycle) => `${opId}__c${String(cycle || '1')}`;
@@ -910,6 +976,7 @@
     let currentRole = 'user'; // 'user' | 'admin'
     let state = {
       adminPin: '202601',
+      sectors: DEFAULT_SECTORS.slice(),
       departments: [...DEFAULT_DEPTS],
       employees: { ...DEFAULT_EMPLOYEES },
       ops: JSON.parse(JSON.stringify(DEFAULT_OPS)),
@@ -931,6 +998,7 @@
             state.departments = Array.isArray(parsed.departments) && parsed.departments.length ? parsed.departments : [...DEFAULT_DEPTS];
             state.employees = parsed.employees && typeof parsed.employees === 'object' ? parsed.employees : { ...DEFAULT_EMPLOYEES };
             state.ops = parsed.ops;
+            if (Array.isArray(parsed.sectors) && parsed.sectors.length) applySectors(parsed.sectors);
             state.farmPlans = parsed.farmPlans || {};
             state.sectorTargets = parsed.sectorTargets || {};
             state.plannedWeeks = parsed.plannedWeeks || {};
@@ -973,6 +1041,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
+      if (typeof maybePushStructure === 'function') maybePushStructure();
     }
 
     function getSheetApiUrl() {
@@ -1001,6 +1070,10 @@
     }
 
     async function cloudPost(payload) {
+      pendingWrites++;
+      try { return await _cloudPostRaw(payload); } finally { pendingWrites--; }
+    }
+    async function _cloudPostRaw(payload) {
       const url = getSheetApiUrl();
       if (!url || !url.startsWith('https://')) return false;
       try {
@@ -1023,19 +1096,119 @@
       }
     }
 
-    async function pullFromCloud(silent = false) {
+    // ══════════ Cloud (Google Sheet) = single source of truth ══════════
+    let pendingWrites = 0;
+    let busyJobs = 0;
+    let structureLastJson = '';
+    let structureTimer = null;
+
+    function runJob(fn) {
+      busyJobs++;
+      return Promise.resolve().then(fn).catch(() => {}).finally(() => { busyJobs--; });
+    }
+
+    function sortSectors(a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true }); }
+    function applySectors(arr) {
+      const clean = [...new Set((arr || []).map(x => String(x).trim()).filter(Boolean))].sort(sortSectors);
+      if (!clean.length) return;
+      SECTORS = clean;
+      state.sectors = clean.slice();
+    }
+    // Google Sheets turns "01" into 1 — bring it back to the real sector code
+    function normSector(v) {
+      const s = String(v === undefined || v === null ? '' : v).trim();
+      if (SECTORS.includes(s)) return s;
+      if (/^\d+$/.test(s)) {
+        const p = s.padStart(2, '0');
+        if (SECTORS.includes(p)) return p;
+      }
+      return s;
+    }
+
+    function structurePayload() {
+      return {
+        v: 1,
+        sectors: SECTORS.slice(),
+        ops: state.ops,
+        departments: state.departments,
+        employees: state.employees,
+        cycleEnabledOps: state.cycleEnabledOps || [],
+        dismissedAlerts: state.dismissedAlerts || [],
+      };
+    }
+    function maybePushStructure() {
+      if (currentRole !== 'admin') return;
+      if (!getSheetApiUrl().startsWith('https://')) return;
+      if (JSON.stringify(structurePayload()) === structureLastJson) return;
+      clearTimeout(structureTimer);
+      structureTimer = setTimeout(pushStructure, 700);
+    }
+    async function pushStructure() {
+      if (currentRole !== 'admin') return false;
+      const json = JSON.stringify(structurePayload());
+      if (json.length > 45000) { showToast('⚠️ حجم إعدادات الهيكل أكبر من حد الخلية في الشيت'); return false; }
+      const ok = await cloudPost({ action: 'setConfig', key: 'structure', value: json });
+      if (!ok) return false;
+      structureLastJson = json;
+      try {
+        const url = getSheetApiUrl();
+        const r = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=getAll&t=' + Date.now());
+        const d = await r.json();
+        if (!parseStructure(d)) {
+          setCloudBadge('err', 'الشيت لا يحفظ الهيكل');
+          showToast('⚠️ سكربت Google لا يحفظ إعدادات الهيكل — لازم تحديث Apps Script (يدعم setConfig لأي مفتاح)');
+        }
+      } catch (e) {}
+      return true;
+    }
+
+    function parseStructure(data) {
+      const c = data && data.config;
+      if (!c) return null;
+      let v;
+      if (Array.isArray(c)) { const row = c.find(r => r && r.key === 'structure'); v = row && row.value; }
+      else v = c.structure;
+      if (typeof v === 'string' && v) { try { v = JSON.parse(v); } catch (e) { return null; } }
+      return (v && typeof v === 'object' && Array.isArray(v.ops)) ? v : null;
+    }
+    function readConfigValue(data, key) {
+      const c = data && data.config;
+      if (!c) return undefined;
+      if (Array.isArray(c)) { const row = c.find(r => r && r.key === key); return row ? row.value : undefined; }
+      return c[key];
+    }
+
+    function applyStructure(st) {
+      if (Array.isArray(st.sectors) && st.sectors.length) applySectors(st.sectors);
+      state.ops = st.ops.filter(o => o && o.id && o.name).map(o => ({ id: String(o.id), name: String(o.name), unit: o.unit || '', dept: o.dept || 'الزراعة' }));
+      if (Array.isArray(st.departments)) state.departments = [...new Set(st.departments.filter(Boolean))];
+      state.ops.forEach(o => { if (o.dept && !state.departments.includes(o.dept)) state.departments.push(o.dept); });
+      if (st.employees && typeof st.employees === 'object') state.employees = { ...st.employees };
+      state.cycleEnabledOps = Array.isArray(st.cycleEnabledOps) ? st.cycleEnabledOps.slice() : [];
+      state.dismissedAlerts = Array.isArray(st.dismissedAlerts) ? st.dismissedAlerts.slice() : [];
+    }
+
+    async function pullFromCloud(silent = false, opts = {}) {
       const url = getSheetApiUrl();
       if (!url || !url.startsWith('https://')) {
         setCloudBadge('local', 'حفظ محلي');
         return;
       }
+      if (opts.auto && (pendingWrites > 0 || busyJobs > 0)) return;
       try {
-        setCloudBadge('sync', 'جاري التحديث...');
-        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=getAll');
+        if (!opts.auto) setCloudBadge('sync', 'جاري التحديث...');
+        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=getAll&t=' + Date.now());
         const data = await res.json();
-        if (data && data.ok) {
+        if (pendingWrites > 0 || busyJobs > 0) { if (opts.auto) return; }
+        if (!(data && data.ok)) { setCloudBadge('err', 'تعذر القراءة'); return; }
+
+        // 1) Structure (operations, sectors, departments, employees, hidden alerts) — set by the admin only
+        const st = parseStructure(data);
+        if (st) {
+          applyStructure(st);
+        } else {
+          // Old sheet without saved structure: keep the legacy behaviour
           if (Array.isArray(data.ops) && data.ops.length) {
-            // Only merge Admin-created custom operations (id starts with op_) — never resurrect old deleted legacy ops
             data.ops.forEach(op => {
               if (String(op.id || '').startsWith('op_') && !state.ops.some(x => x.id === op.id || x.name === op.name)) {
                 if (op.dept && !state.departments.includes(op.dept)) state.departments.push(op.dept);
@@ -1043,65 +1216,162 @@
               }
             });
           }
-          if (data.sectorTargets && typeof data.sectorTargets === 'object') {
-            state.sectorTargets = { ...state.sectorTargets, ...data.sectorTargets };
-          }
-          if (data.config && data.config.adminPin && /^\d{6}$/.test(String(data.config.adminPin))) {
-            state.adminPin = String(data.config.adminPin);
-          }
-          if (data.farmPlans && typeof data.farmPlans === 'object') {
-            const normPlans = {};
-            Object.entries(data.farmPlans).forEach(([k, pl]) => {
-              if (!pl || typeof pl !== 'object') return;
-              const opMatch = findOpMatch(pl.opId || k, pl.opName);
-              const cleanKey = opMatch ? opMatch.id : k;
-              normPlans[cleanKey] = {
-                ...pl,
-                opId: cleanKey,
-                opName: opMatch ? opMatch.name : (pl.opName || k),
-                fromDate: fmtDateOnly(pl.fromDate),
-                toDate: fmtDateOnly(pl.toDate),
-              };
-            });
-            state.farmPlans = { ...state.farmPlans, ...normPlans };
-          }
           if (Array.isArray(data.departments) && data.departments.length) {
             data.departments.forEach(d => { if (d && !state.departments.includes(d)) state.departments.push(d); });
           }
           if (data.employees && typeof data.employees === 'object' && Object.keys(data.employees).length) {
             state.employees = { ...state.employees, ...data.employees };
           }
-          if (Array.isArray(data.targetList) && data.targetList.length) {
-            data.targetList.forEach(t => {
-              let op = findOpMatch(t.opId, t.opName);
-              if (op) {
-                if (!state.sectorTargets[t.sector]) state.sectorTargets[t.sector] = {};
-                state.sectorTargets[t.sector][op.id] = Number(t.target) || 0;
-              }
-            });
-          }
-          if (Array.isArray(data.logs)) {
-            state.logs = data.logs.map(l => {
-              let op = findOpMatch(l.opId, l.opName);
-              return {
-                ...l,
-                opId: op ? op.id : (l.opId || ''),
-                opName: op ? op.name : (l.opName || l.opId || ''),
-                unit: op ? (op.unit || '') : (l.unit || ''),
-              };
-            });
-          }
-          saveState();
-          renderAll();
-          setCloudBadge('ok', 'متصل بالشيت ✓');
-          if (!silent) showToast('تم تحديث البيانات من Google Sheets');
-        } else {
-          setCloudBadge('err', 'تعذر القراءة');
         }
+        const pin = readConfigValue(data, 'adminPin');
+        if (pin && /^\d{6}$/.test(String(pin))) state.adminPin = String(pin);
+
+        // 2) Sector targets — REPLACED by what the sheet really has (no stale local leftovers)
+        const hasTargets = (data.sectorTargets && typeof data.sectorTargets === 'object') || Array.isArray(data.targetList);
+        if (hasTargets) {
+          const fresh = {};
+          const has = (sec, k) => fresh[sec] && fresh[sec][k] !== undefined;
+          const put = (sec, k, v) => { if (!sec) return; if (!fresh[sec]) fresh[sec] = {}; fresh[sec][k] = v; };
+          if (data.sectorTargets && typeof data.sectorTargets === 'object') {
+            Object.entries(data.sectorTargets).forEach(([sec, m]) => {
+              if (!m || typeof m !== 'object') return;
+              Object.entries(m).forEach(([k, v]) => { const n = Number(v) || 0; if (n > 0) put(normSector(sec), String(k), n); });
+            });
+          }
+          (data.targetList || []).forEach(t => {
+            const rawId = String(t.opId || '');
+            const baseId = rawId.split('__c')[0];
+            const op = findOpMatch(baseId, t.opName);
+            if (!op) return;
+            const cyc = String((rawId.includes('__c') ? rawId.split('__c')[1] : t.cycle) || '1');
+            const n = Number(t.target) || 0;
+            const sec = normSector(t.sector);
+            if (n <= 0 || !sec) return;
+            const k = targetKey(op.id, cyc);
+            if (has(sec, k) || (cyc === '1' && has(sec, op.id))) return;
+            put(sec, k, n);
+          });
+          state.sectorTargets = fresh;
+        }
+
+        // 3) Farm plans — replaced
+        if (data.farmPlans && typeof data.farmPlans === 'object') {
+          const normPlans = {};
+          Object.entries(data.farmPlans).forEach(([k, pl]) => {
+            if (!pl || typeof pl !== 'object') return;
+            const opMatch = findOpMatch(pl.opId || k, pl.opName);
+            if (st && !opMatch) return;
+            const cleanKey = opMatch ? opMatch.id : k;
+            normPlans[cleanKey] = {
+              ...pl,
+              opId: cleanKey,
+              opName: opMatch ? opMatch.name : (pl.opName || k),
+              fromDate: fmtDateOnly(pl.fromDate),
+              toDate: fmtDateOnly(pl.toDate),
+            };
+          });
+          state.farmPlans = normPlans;
+        }
+
+        // 4) Logs — replaced (sector codes normalised)
+        if (Array.isArray(data.logs)) {
+          state.logs = data.logs.map(l => {
+            const op = findOpMatch(l.opId, l.opName);
+            return {
+              ...l,
+              sector: normSector(l.sector),
+              cycle: String(l.cycle || '1'),
+              weekId: String(l.weekId || ''),
+              actual: Number(l.actual) || 0,
+              opId: op ? op.id : (l.opId || ''),
+              opName: op ? op.name : (l.opName || l.opId || ''),
+              unit: op ? (op.unit || '') : (l.unit || ''),
+            };
+          });
+        }
+
+        // 5) Planned weeks — keep only what still has a target; fill from the sheet or first log
+        const pw = {};
+        Object.keys(state.sectorTargets).forEach(sec => {
+          Object.keys(state.sectorTargets[sec]).forEach(k => {
+            let wk = ((state.plannedWeeks[sec] || {})[k]) || '';
+            if (!wk) {
+              const { opId, cycle } = parseTargetKey(k);
+              const first = state.logs.filter(l => l.sector === sec && l.opId === opId && String(l.cycle || '1') === String(cycle)).map(l => l.weekId).sort()[0];
+              if (first) wk = first;
+            }
+            if (wk) { if (!pw[sec]) pw[sec] = {}; pw[sec][k] = wk; }
+          });
+        });
+        (data.targetList || []).forEach(t => {
+          const wk = t.plannedWeekId || t.plannedWeek;
+          if (!wk) return;
+          const rawId = String(t.opId || '');
+          const op = findOpMatch(rawId.split('__c')[0], t.opName);
+          if (!op) return;
+          const cyc = String((rawId.includes('__c') ? rawId.split('__c')[1] : t.cycle) || '1');
+          const sec = normSector(t.sector);
+          const k = targetKey(op.id, cyc);
+          if (state.sectorTargets[sec] && (state.sectorTargets[sec][k] !== undefined)) {
+            if (!pw[sec]) pw[sec] = {};
+            pw[sec][k] = String(wk);
+          }
+        });
+        state.plannedWeeks = pw;
+
+        if (st) structureLastJson = JSON.stringify(structurePayload());
+        saveState();
+        renderAll();
+        setCloudBadge('ok', 'متصل بالشيت ✓');
+        if (!silent) showToast('تم تحديث البيانات من Google Sheets');
+        if (!st && currentRole === 'admin') pushStructure();
       } catch (e) {
         setCloudBadge('err', 'تعذر الاتصال بالشيت');
-        if (!silent) showToast('تعذر الاتصال برابط Google Sheets');
+        if (!silent && !opts.auto) showToast('تعذر الاتصال برابط Google Sheets');
       }
+    }
+
+    function isUserBusyEditing() {
+      const f = document.getElementById('logEntryForm');
+      if (f && f.contains(document.activeElement)) return true;
+      const a = document.getElementById('logActual'); const e = document.getElementById('logExpected');
+      if ((a && a.value) || (e && e.value)) return true;
+      return !!document.querySelector('.fixed.flex:not(#toast)');
+    }
+    setInterval(() => { if (!document.hidden && !isUserBusyEditing()) pullFromCloud(true, { auto: true }); }, 45000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && !isUserBusyEditing()) pullFromCloud(true, { auto: true }); });
+
+    // ── Cleanup helpers (admin deletions must also disappear for everyone) ──
+    function purgeSectorData(sec) {
+      const jobs = [];
+      const tg = state.sectorTargets[sec] || {};
+      Object.keys(tg).forEach(rk => {
+        const { opId, cycle } = parseTargetKey(rk);
+        const o = state.ops.find(x => x.id === opId);
+        jobs.push({ action: 'deleteTarget', sector: sec, opId: rk, rawOpId: opId, cycle, opName: o ? o.name : opId });
+      });
+      state.logs.filter(l => l.sector === sec).forEach(l => jobs.push({ action: 'deleteLog', id: l.id }));
+      delete state.sectorTargets[sec];
+      delete state.plannedWeeks[sec];
+      state.logs = state.logs.filter(l => l.sector !== sec);
+      runJob(async () => { for (const j of jobs) await cloudPost(j); });
+    }
+    function purgeOpData(id, opName) {
+      const jobs = [];
+      Object.keys(state.sectorTargets).forEach(sec => {
+        Object.keys(state.sectorTargets[sec]).forEach(rk => {
+          const { opId, cycle } = parseTargetKey(rk);
+          if (opId !== id) return;
+          jobs.push({ action: 'deleteTarget', sector: sec, opId: rk, rawOpId: opId, cycle, opName });
+          delete state.sectorTargets[sec][rk];
+          if (state.plannedWeeks[sec]) delete state.plannedWeeks[sec][rk];
+        });
+        if (!Object.keys(state.sectorTargets[sec]).length) delete state.sectorTargets[sec];
+      });
+      state.logs.filter(l => l.opId === id).forEach(l => jobs.push({ action: 'deleteLog', id: l.id }));
+      state.logs = state.logs.filter(l => l.opId !== id);
+      if (state.farmPlans[id]) jobs.push({ action: 'deletePlan', opId: id, opName });
+      runJob(async () => { for (const j of jobs) await cloudPost(j); });
     }
 
     function showToast(msg) {
@@ -1215,7 +1485,7 @@
       for (const l of state.logs) {
         if (!secSet.has(l.sector)) continue;
         if (l.opId !== opId) continue;
-        if (weekId && l.weekId !== weekId) continue;
+        if (!weekInScope(l.weekId, weekId)) continue;
         sum += Number(l.actual) || 0;
       }
       return sum;
@@ -1280,6 +1550,40 @@
         .map(([code, name]) => `<option value="${code}">${name}</option>`).join('');
     }
 
+    // ── Week range (start → end) helpers ──
+    let weekEndTouched = false;
+    function splitAmount(total, n) {
+      total = Number(total) || 0;
+      if (n <= 1) return [total];
+      if (Number.isInteger(total)) {
+        const base = Math.floor(total / n), rem = total - base * n;
+        return Array.from({ length: n }, (_, i) => base + (i < rem ? 1 : 0));
+      }
+      const base = Math.floor((total / n) * 100) / 100;
+      const arr = Array(n).fill(base);
+      arr[n - 1] = Math.round((total - base * (n - 1)) * 100) / 100;
+      return arr;
+    }
+    function getSelectedWeekRange() {
+      const st = WEEK_MAP[document.getElementById('logWeek').value];
+      let en = WEEK_MAP[document.getElementById('logWeekEnd').value];
+      if (!st) return [];
+      if (!en || en.idx < st.idx) en = st;
+      return WEEKS.filter(w => w.idx >= st.idx && w.idx <= en.idx);
+    }
+    function updateWeeksInfo() {
+      const el = document.getElementById('logWeeksInfo');
+      if (!el) return;
+      const r = getSelectedWeekRange();
+      if (!r.length) { el.textContent = ''; return; }
+      const nums = r.map(w => String(w.idx).padStart(2, '0'));
+      const numsTxt = nums.length > 14 ? nums.slice(0, 14).join('، ') + ' ...' : nums.join('، ');
+      let txt = `عدد الأسابيع: ${r.length} • ${r[0].label}${r.length > 1 ? ' ← ' + r[r.length - 1].label : ''} (${r[0].from} → ${r[r.length - 1].to}) • أرقام الأسابيع: ${numsTxt}`;
+      const actual = Number((document.getElementById('logActual') || {}).value) || 0;
+      if (r.length > 1 && actual > 0) txt += ` • الفعلي ${actual.toLocaleString('en-US')} هيتوزع على ${r.length} أسابيع (حوالي ${(Math.round(actual / r.length * 100) / 100).toLocaleString('en-US')} أسبوعياً)`;
+      el.textContent = txt;
+    }
+
     function populateEntryFormControls() {
       const deptSel = document.getElementById('logDept');
       const secSel = document.getElementById('logSector');
@@ -1290,11 +1594,17 @@
       deptSel.innerHTML = depts.map(d => `<option value="${d}">${d}</option>`).join('');
       if (depts.includes(prevDept)) deptSel.value = prevDept;
 
-      if (!secSel.options.length) {
+      {
+        const prevSecVal = secSel.value;
         secSel.innerHTML = SECTORS.map(s => `<option value="${s}">قطاع ${s}</option>`).join('');
+        if (SECTORS.includes(prevSecVal)) secSel.value = prevSecVal;
       }
       if (!wkSel.options.length) {
-        wkSel.innerHTML = WEEKS.map(w => `<option value="${w.id}">${w.label} (${w.from} إلى ${w.to})</option>`).join('');
+        const optsHtml = WEEKS.map(w => `<option value="${w.id}">${w.label} (${w.from} إلى ${w.to})</option>`).join('');
+        wkSel.innerHTML = optsHtml;
+        document.getElementById('logWeekEnd').innerHTML = optsHtml;
+        document.getElementById('logWeekEnd').value = wkSel.value;
+        updateWeeksInfo();
       }
       syncEntryOpsDropdown();
     }
@@ -1470,6 +1780,112 @@
     };
     if (window.Chart) Chart.register(boldDataLabelsPlugin);
 
+    // Week filter is CUMULATIVE: actual = everything done from the first week up to the selected week
+    function weekInScope(logWeekId, weekId) {
+      if (!weekId) return true;
+      const a = WEEK_MAP[logWeekId], b = WEEK_MAP[weekId];
+      return !!(a && b && a.idx <= b.idx);
+    }
+    function actualForCycleWeek(sector, opId, cycle, weekId) {
+      let sum = 0;
+      for (const l of state.logs) {
+        if (l.sector !== sector || l.opId !== opId) continue;
+        if (String(l.cycle || '1') !== String(cycle || '1')) continue;
+        if (!weekInScope(l.weekId, weekId)) continue;
+        sum += Number(l.actual) || 0;
+      }
+      return sum;
+    }
+    // Sector progress = actual ÷ expected, counted ONLY over the operations registered for that sector
+    function getSectorStats(sector, ops, weekId) {
+      const m = state.sectorTargets[sector] || {};
+      const byId = new Map(ops.map(o => [o.id, o]));
+      let exp = 0, act = 0;
+      const items = [];
+      Object.keys(m).forEach(k => {
+        const { opId, cycle } = parseTargetKey(k);
+        const op = byId.get(opId);
+        const t = Number(m[k]) || 0;
+        if (!op || t <= 0) return;
+        const a = actualForCycleWeek(sector, opId, cycle, weekId);
+        exp += t; act += a;
+        items.push({ op, cycle, target: t, actual: a });
+      });
+      return { exp, act, items };
+    }
+    const fmtN = (n) => Number(n || 0).toLocaleString('en-US');
+    function remBar(p) {
+      const w = Math.min(100, Math.max(0, p));
+      return `<div class="flex items-center gap-2"><span class="font-bold text-red-600 w-12">${p.toFixed(1)}%</span><div class="w-16 h-2 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-red-500 rounded-full" style="width:${w}%"></div></div></div>`;
+    }
+    function doneBar(p) {
+      const w = Math.min(100, Math.max(0, p));
+      return `<div class="flex items-center gap-2"><span class="font-bold text-brand-dark w-12">${p.toFixed(1)}%</span><div class="w-16 h-2 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-brand-lime rounded-full" style="width:${w}%"></div></div></div>`;
+    }
+    function statusBadge(target, achieved) {
+      if (target > 0 && achieved >= target) return '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-brand-dark">مكتمل</span>';
+      if (achieved > 0) return '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-lime-100 text-lime-800">جاري التنفيذ</span>';
+      return '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-100 text-gray-600">لم يبدأ</span>';
+    }
+
+    function renderSectorSummary(filteredOps, filteredSectors, weekId) {
+      const body = document.getElementById('sectorSummaryBody');
+      if (!body) return;
+      const wk = (weekId && weekId !== 'ALL') ? weekId : null;
+      const { opId } = getFilters();
+      const rows = [];
+      filteredSectors.forEach(sec => {
+        const st = getSectorStats(sec, filteredOps, wk);
+        if (st.items.length) rows.push({ sec, ...st });
+      });
+      const sub = document.getElementById('sectorSummarySubtitle');
+      if (sub) {
+        const opObj = opId !== 'ALL' ? state.ops.find(o => o.id === opId) : null;
+        sub.textContent = rows.length
+          ? (opObj ? `القطاعات التي سُجّلت فيها عملية «${opObj.name}» — ${rows.length} قطاع` : `${rows.length} قطاع — النسبة = المنجز ÷ إجمالي مستهدف القطاع من العمليات المسجّلة له`)
+          : 'لا توجد قطاعات مسجّلة لهذه العملية/الفلتر';
+      }
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="9" class="px-4 py-8 text-center text-gray-500 font-bold">لا توجد قطاعات لعرضها بحسب الفلاتر الحالية</td></tr>';
+        return;
+      }
+      let tExp = 0, tAct = 0;
+      body.innerHTML = rows.map((r, i) => {
+        const rem = Math.max(0, r.exp - r.act);
+        const pd = r.exp > 0 ? (r.act / r.exp) * 100 : 0;
+        const pr = r.exp > 0 ? (rem / r.exp) * 100 : 0;
+        tExp += r.exp; tAct += r.act;
+        const chips = r.items.map(it => {
+          const isCyc = Array.isArray(state.cycleEnabledOps) && state.cycleEnabledOps.includes(it.op.id);
+          return `<span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 ml-1 mb-1">${it.op.name}${isCyc ? ' (' + cycleLabel(it.cycle) + ')' : ''}: ${fmtN(it.actual)}/${fmtN(it.target)}</span>`;
+        }).join('');
+        return `<tr class="${i % 2 ? 'bg-brand-mint/35' : 'bg-white'} hover:bg-brand-mint/50 transition">
+          <td class="px-3 sm:px-4 py-3 font-bold text-gray-500">${i + 1}</td>
+          <td class="px-3 sm:px-4 py-3 font-extrabold text-brand-dark whitespace-nowrap">قطاع ${r.sec}</td>
+          <td class="px-3 sm:px-4 py-3 min-w-[220px]">${chips}</td>
+          <td class="px-3 sm:px-4 py-3 font-bold text-gray-800">${fmtN(r.exp)}</td>
+          <td class="px-3 sm:px-4 py-3 font-bold text-brand-green">${fmtN(r.act)}</td>
+          <td class="px-3 sm:px-4 py-3">${doneBar(pd)}</td>
+          <td class="px-3 sm:px-4 py-3 font-semibold text-red-600">${fmtN(rem)}</td>
+          <td class="px-3 sm:px-4 py-3">${remBar(pr)}</td>
+          <td class="px-3 sm:px-4 py-3 text-center">${statusBadge(r.exp, r.act)}</td>
+        </tr>`;
+      }).join('') + (() => {
+        const rem = Math.max(0, tExp - tAct);
+        const pd = tExp > 0 ? (tAct / tExp) * 100 : 0;
+        const pr = tExp > 0 ? (rem / tExp) * 100 : 0;
+        return `<tr class="bg-brand-mint font-extrabold">
+          <td class="px-3 sm:px-4 py-3" colspan="3">الإجمالي</td>
+          <td class="px-3 sm:px-4 py-3">${fmtN(tExp)}</td>
+          <td class="px-3 sm:px-4 py-3 text-brand-green">${fmtN(tAct)}</td>
+          <td class="px-3 sm:px-4 py-3">${doneBar(pd)}</td>
+          <td class="px-3 sm:px-4 py-3 text-red-600">${fmtN(rem)}</td>
+          <td class="px-3 sm:px-4 py-3">${remBar(pr)}</td>
+          <td class="px-3 sm:px-4 py-3"></td>
+        </tr>`;
+      })();
+    }
+
     function renderDashboard() {
       const { dept, sector, opId, weekId } = getFilters();
       const filteredOps = getFilteredOps();
@@ -1481,7 +1897,7 @@
       if (sector !== 'ALL') parts.push(`القطاع: ${sector}`);
       if (weekId && weekId !== 'ALL') {
         const wkObj = WEEK_MAP[weekId];
-        if (wkObj) parts.push(`الأسبوع: ${wkObj.label}`);
+        if (wkObj) parts.push(`تراكمي حتى ${wkObj.label}`);
       }
       if (opId !== 'ALL') {
         const found = state.ops.find(o => o.id === opId);
@@ -1574,8 +1990,8 @@
               </div>
             </div>
           </td>
-          <td class="px-3 sm:px-4 py-3 font-semibold text-gray-700">${remaining.toLocaleString('en-US')}</td>
-          <td class="px-3 sm:px-4 py-3 text-gray-600">${pctRem.toFixed(1)}%</td>
+          <td class="px-3 sm:px-4 py-3 font-semibold text-red-600">${remaining.toLocaleString('en-US')}</td>
+          <td class="px-3 sm:px-4 py-3">${remBar(pctRem)}</td>
           <td class="px-3 sm:px-4 py-3 text-xs text-gray-600">${wksLabel}</td>
           <td class="px-3 sm:px-4 py-3 text-center">${badge}</td>
         `;
@@ -1591,8 +2007,16 @@
       document.getElementById('kpiPctDone').textContent = `${overallPct.toFixed(1)}%`;
       document.getElementById('kpiProgressBar').style.width = `${Math.min(100, Math.max(0, overallPct))}%`;
       document.getElementById('kpiRemaining').textContent = totalRem.toLocaleString('en-US');
-      document.getElementById('kpiPctRem').textContent = `نسبة المتبقي: ${remPct.toFixed(1)}%`;
-      document.getElementById('kpiWeeksWorked').textContent = `${allWorkedWeeksSet.size} أسبوع عمل فعلي`;
+      document.getElementById('kpiPctRem').textContent = `${remPct.toFixed(1)}%`;
+      document.getElementById('kpiRemBar').style.width = `${Math.min(100, Math.max(0, remPct))}%`;
+      if (weekId && weekId !== 'ALL') {
+        const _opSet = new Set(shownDashOps.map(o => o.id));
+        const _secSet = new Set(filteredSectors);
+        const inWeek = state.logs.reduce((acc, l) => acc + ((l.weekId === weekId && _opSet.has(l.opId) && _secSet.has(l.sector)) ? (Number(l.actual) || 0) : 0), 0);
+        document.getElementById('kpiWeeksWorked').textContent = `تراكمي حتى ${WEEK_MAP[weekId] ? WEEK_MAP[weekId].label : weekId} • المنجز في هذا الأسبوع فقط: ${inWeek.toLocaleString('en-US')}`;
+      } else {
+        document.getElementById('kpiWeeksWorked').textContent = `${allWorkedWeeksSet.size} أسبوع عمل فعلي`;
+      }
 
       // Sector worked weeks card
       const secWeeksCard = document.getElementById('sectorWeeksCard');
@@ -1601,7 +2025,7 @@
         const opSet = new Set(filteredOps.map(o => o.id));
         const secLogs = state.logs
           .filter(l => l.sector === sector && opSet.has(l.opId))
-          .sort((a, b) => a.weekId.localeCompare(b.weekId));
+          .sort((a, b) => String(a.weekId || '').localeCompare(String(b.weekId || '')));
         const swBody = document.getElementById('sectorWeeksBody');
         if (!secLogs.length) {
           swBody.innerHTML = '<tr><td colspan="6" class="px-4 py-6 text-center text-gray-500">لا توجد أسابيع فعلية مسجلة لهذا القطاع بعد</td></tr>';
@@ -1709,12 +2133,12 @@
 
       // 3. Sectors Chart (Total Expected & Completion % per sector)
       const secLabels = SECTORS.map(s => `قطاع ${s}`);
-      const secExpectedData = SECTORS.map(s => filteredOps.reduce((acc, op) => acc + getTargetFor(s, op.id), 0));
-      const secPctData = SECTORS.map((s, idx) => {
-        const exp = secExpectedData[idx];
-        const act = filteredOps.reduce((acc, op) => acc + getActualFor([s], op.id, weekId !== 'ALL' ? weekId : null), 0);
-        return exp > 0 ? Number(((act / exp) * 100).toFixed(1)) : 0;
-      });
+      const secStats = SECTORS.map(s => getSectorStats(s, filteredOps, weekId !== 'ALL' ? weekId : null));
+      const secExpectedData = secStats.map(x => x.exp);
+      const secPctData = secStats.map(x => x.exp > 0 ? Number(((x.act / x.exp) * 100).toFixed(1)) : 0);
+      const secDetails = secStats.map(x => x.items.map(it => `${it.op.name}: ${fmtN(it.actual)} / ${fmtN(it.target)}`));
+      const secBadge = document.getElementById('sectorsCountBadge');
+      if (secBadge) secBadge.textContent = `${SECTORS.length} قطاعاً`;
 
       const secInner = document.getElementById('sectorsChartInner');
       secInner.style.width = `${Math.max(100, SECTORS.length * 72)}px`;
@@ -1750,15 +2174,16 @@
           responsive: true,
           maintainAspectRatio: false,
           layout: { padding: { top: 34, left: 6, right: 6 } },
-          plugins: { legend: { display: false } },
+          plugins: { legend: { display: false }, tooltip: { callbacks: { afterBody: (items) => { const i = items[0] ? items[0].dataIndex : -1; return i >= 0 && secDetails[i].length ? ['', 'العمليات المسجّلة للقطاع:', ...secDetails[i]] : ['لا توجد عمليات مسجّلة']; } } } },
           scales: {
             x: { ticks: { font: { family: 'Cairo', size: 11, weight: 'bold' } } },
             y: { beginAtZero: true, position: 'right', title: { display: true, text: 'المتوقع', font: { family: 'Cairo', weight: 'bold' } } },
-            y1: { beginAtZero: true, max: 115, ticks: { callback: (v) => v <= 100 ? v + '%' : '' }, position: 'left', grid: { drawOnChartArea: false }, title: { display: true, text: 'الإنجاز %', font: { family: 'Cairo', weight: 'bold' } } }
+            y1: { beginAtZero: true, max: Math.max(115, Math.ceil(Math.max(...secPctData, 0) / 5) * 5 + 15), ticks: { callback: (v) => v <= 100 ? v + '%' : '' }, position: 'left', grid: { drawOnChartArea: false }, title: { display: true, text: 'الإنجاز %', font: { family: 'Cairo', weight: 'bold' } } }
           }
         }
       });
 
+      renderSectorSummary(filteredOps, filteredSectors, weekId);
       attachHorizontalWheelScroll('opsChartScroll');
       attachHorizontalWheelScroll('weeklyChartScroll');
       attachHorizontalWheelScroll('sectorsChartScroll');
@@ -1781,7 +2206,7 @@
           if (!hay.includes(q)) return false;
         }
         return true;
-      }).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      }).sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
 
       document.getElementById('logsCountBadge').textContent = `${filteredLogs.length} سجل`;
       const tbody = document.getElementById('logsTableBody');
@@ -1974,7 +2399,7 @@
     let _pendingSubmitPayload = null;
 
     function executeLogSave(p) {
-      const { dept, sector, opId, cycle, weekId, expectedVal, actualVal, empCode, empName, timingStatus, plannedWindow } = p;
+      const { dept, sector, opId, cycle, weekId, weekIds, expectedVal, actualVal, empCode, empName, timingStatus, plannedWindow } = p;
       const opObj = state.ops.find(o => o.id === opId);
       const opName = opObj ? opObj.name : opId;
       const unit = opObj ? (opObj.unit || '') : '';
@@ -1998,33 +2423,44 @@
         return;
       }
 
-      const newLog = {
-        id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        weekId,
-        dept,
-        sector,
-        cycle,
-        opId,
-        opName,
-        unit,
-        actual: actualVal,
-        recorderCode: empCode,
-        recorderName: empName,
-        timingStatus: timingStatus || 'on_time',
-        plannedWindow: plannedWindow || '',
-        createdAt: new Date().toISOString(),
-      };
-      state.logs.push(newLog);
+      const ids = (Array.isArray(weekIds) && weekIds.length) ? weekIds : [weekId];
+      const shares = splitAmount(actualVal, ids.length);
+      const newLogs = [];
+      ids.forEach((wid, i) => {
+        if (ids.length > 1 && !(shares[i] > 0)) return;
+        newLogs.push({
+          id: 'log_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 6),
+          weekId: wid,
+          dept,
+          sector,
+          cycle,
+          opId,
+          opName,
+          unit,
+          actual: shares[i],
+          recorderCode: empCode,
+          recorderName: empName,
+          timingStatus: timingStatus || 'on_time',
+          plannedWindow: plannedWindow || '',
+          createdAt: new Date().toISOString(),
+        });
+      });
+      if (!newLogs.length) {
+        newLogs.push({ id: 'log_' + Date.now() + '_0_' + Math.random().toString(36).slice(2, 6), weekId: ids[0], dept, sector, cycle, opId, opName, unit, actual: 0, recorderCode: empCode, recorderName: empName, timingStatus: timingStatus || 'on_time', plannedWindow: plannedWindow || '', createdAt: new Date().toISOString() });
+      }
+      newLogs.forEach(l => state.logs.push(l));
       saveState();
-      cloudPost({
-        action: 'addLog',
-        log: newLog,
-        sectorTarget: sectorTargetPayload,
+      runJob(async () => {
+        for (let i = 0; i < newLogs.length; i++) {
+          await cloudPost({ action: 'addLog', log: newLogs[i], sectorTarget: i === 0 ? sectorTargetPayload : null });
+        }
       });
       document.getElementById('logActual').value = '';
       syncExpectedInput();
       renderAll();
-      showToast(timingStatus === 'early' ? 'تم الحفظ (مع تسجيل تنبيه: قبل الموعد المخطط)' : (timingStatus === 'late' ? 'تم الحفظ (مع تسجيل تنبيه: بعد الموعد المخطط)' : `تم حفظ ${cycleLabel(cycle)} بنجاح (${empName})`));
+      updateWeeksInfo();
+      const wkTxt = newLogs.length > 1 ? ` على ${newLogs.length} أسابيع` : '';
+      showToast(timingStatus === 'early' ? `تم الحفظ${wkTxt} (مع تسجيل تنبيه: قبل الموعد المخطط)` : (timingStatus === 'late' ? `تم الحفظ${wkTxt} (مع تسجيل تنبيه: بعد الموعد المخطط)` : `تم حفظ ${cycleLabel(cycle)} بنجاح${wkTxt} (${empName})`));
     }
 
     document.getElementById('btnSchedCancel').addEventListener('click', () => {
@@ -2047,7 +2483,9 @@
       const sector = document.getElementById('logSector').value;
       const opId = document.getElementById('logOp').value;
       const cycle = (Array.isArray(state.cycleEnabledOps) && state.cycleEnabledOps.includes(opId)) ? (document.getElementById('logCycle').value || '1') : '1';
-      const weekId = document.getElementById('logWeek').value;
+      const weekRange = getSelectedWeekRange();
+      const weekIds = weekRange.map(w => w.id);
+      const weekId = weekIds[0] || document.getElementById('logWeek').value;
       const expectedVal = Number(document.getElementById('logExpected').value);
       const actualRaw = document.getElementById('logActual').value.trim();
       const actualVal = actualRaw === '' ? 0 : Math.max(0, Number(actualRaw) || 0);
@@ -2102,17 +2540,19 @@
       let plannedWindow = '';
       if (fp && fp.fromDate && fp.toDate && !(fp.fromDate === '2026-11-01' && fp.toDate === '2027-10-31')) {
         const wk = WEEK_MAP[weekId];
+        const wkFirst = weekRange[0] || wk;
+        const wkLast = weekRange[weekRange.length - 1] || wk;
         if (wk) {
           plannedWindow = `${fp.fromDate} إلى ${fp.toDate}`;
-          if (wk.to < fp.fromDate) timingStatus = 'early';
-          else if (wk.from > fp.toDate) timingStatus = 'late';
+          if (wkLast.to < fp.fromDate) timingStatus = 'early';
+          else if (wkFirst.from > fp.toDate) timingStatus = 'late';
           if (timingStatus !== 'on_time') {
-            _pendingSubmitPayload = { dept, sector, opId, cycle, weekId, expectedVal, actualVal, empCode, empName, timingStatus, plannedWindow };
+            _pendingSubmitPayload = { dept, sector, opId, cycle, weekId, weekIds, expectedVal, actualVal, empCode, empName, timingStatus, plannedWindow };
             document.getElementById('schedWarnTitle').textContent = timingStatus === 'early' ? 'مش ميعاد العملية دلوقتي حسب خطتك' : 'ميعاد العملية فات حسب خطتك';
             document.getElementById('schedWarnBody').textContent = timingStatus === 'early'
               ? 'الأسبوع الذي اخترته يسبق الفترة المحددة في خطة المزرعة لهذه العملية. هل تريد الإلغاء أم التخطي والحفظ (مع تسجيل تنبيه)؟'
               : 'الأسبوع الذي اخترته يأتي بعد انتهاء الفترة المحددة في خطة المزرعة لهذه العملية. هل تريد الإلغاء أم التخطي والحفظ (مع تسجيل تنبيه)؟';
-            document.getElementById('schedWarnRegistered').textContent = `الأسبوع المختار: ${wk.label} (${wk.from} ← ${wk.to})`;
+            document.getElementById('schedWarnRegistered').textContent = `الأسابيع المختارة: ${weekRange.length > 1 ? wkFirst.label + ' ← ' + wkLast.label + ' (' + weekRange.length + ' أسابيع)' : wk.label + ' (' + wk.from + ' ← ' + wk.to + ')'}`;
             document.getElementById('schedWarnPlanned').textContent = `الموعد المخطط: من ${fp.fromDate} إلى ${fp.toDate}`;
             document.getElementById('scheduleWarnModal').classList.remove('hidden');
             document.getElementById('scheduleWarnModal').classList.add('flex');
@@ -2122,9 +2562,23 @@
         }
       }
 
-      executeLogSave({ dept, sector, opId, cycle, weekId, expectedVal, actualVal, empCode, empName, timingStatus, plannedWindow });
+      executeLogSave({ dept, sector, opId, cycle, weekId, weekIds, expectedVal, actualVal, empCode, empName, timingStatus, plannedWindow });
     });
 
+    document.getElementById('logWeek').addEventListener('change', () => {
+      const st = WEEK_MAP[document.getElementById('logWeek').value];
+      const en = WEEK_MAP[document.getElementById('logWeekEnd').value];
+      if (!weekEndTouched || !en || (st && en.idx < st.idx)) document.getElementById('logWeekEnd').value = document.getElementById('logWeek').value;
+      updateWeeksInfo();
+    });
+    document.getElementById('logWeekEnd').addEventListener('change', () => {
+      const st = WEEK_MAP[document.getElementById('logWeek').value];
+      const en = WEEK_MAP[document.getElementById('logWeekEnd').value];
+      weekEndTouched = true;
+      if (st && en && en.idx < st.idx) { document.getElementById('logWeekEnd').value = document.getElementById('logWeek').value; showToast('أسبوع النهاية لا يمكن أن يسبق أسبوع البداية'); }
+      updateWeeksInfo();
+    });
+    document.getElementById('logActual').addEventListener('input', updateWeeksInfo);
     document.getElementById('matrixSearch').addEventListener('input', renderLogsAndMatrix);
 
     // Add Operation Modal (adds directly to state.ops and Full Weekly Log)
@@ -2329,6 +2783,7 @@
         applyRoleUI();
         renderLogsAndMatrix();
         showToast('مرحباً بك في وضع الأدمن');
+        pullFromCloud(true);
       } else {
         document.getElementById('loginErrorMsg').classList.remove('hidden');
       }
@@ -2355,6 +2810,7 @@
     });
     document.getElementById('btnPushAllToSheet').addEventListener('click', async () => {
       const ok = await cloudPost({ action: 'bulkSync', logs: state.logs, sectorTargets: state.sectorTargets });
+      if (ok && currentRole === 'admin') await pushStructure();
       showToast(ok ? 'تم رفع جميع البيانات إلى Google Sheets' : 'تأكد من حفظ رابط Google Sheets أولاً');
     });
     document.getElementById('btnAdminSettings').addEventListener('click', () => {
@@ -2460,6 +2916,7 @@
 
     // ── Admin Panel Rendering & Actions ──
     function renderAdminPanel() {
+      renderSectorAdmin();
       // Employees Table
       const empBody = document.getElementById('adminEmployeesBody');
       if (empBody) {
@@ -2537,6 +2994,7 @@
                   <button type="button" data-toggle-cycle="${o.id}" class="px-3 py-1 rounded-lg text-[11px] font-bold transition ${isOn ? 'bg-brand-green text-white hover:bg-rose-600' : 'bg-gray-100 text-gray-700 hover:bg-emerald-100'}">
                     ${isOn ? 'مفعّل (اضغط للإلغاء)' : 'تفعيل الدورات'}
                   </button>
+                  <button type="button" data-edit-op="${o.id}" class="text-brand-green hover:bg-emerald-50 p-1 rounded-lg" title="تعديل اسم العملية"><i data-lucide="pencil" class="w-4 h-4"></i></button>
                   <button type="button" data-del-op="${o.id}" class="text-rose-600 hover:bg-rose-50 p-1 rounded-lg" title="حذف هذه العملية نهائياً"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                 </div>
               </td>
@@ -2799,12 +3257,14 @@
       const curWkIdx = WEEK_MAP[curWkId]?.idx || 1;
 
       Object.keys(state.sectorTargets).sort().forEach(sec => {
+        if (!SECTORS.includes(sec)) return;
         const map = state.sectorTargets[sec] || {};
         Object.keys(map).forEach(rawKey => {
           const exp = Number(map[rawKey]) || 0;
           if (exp <= 0) return;
           const { opId, cycle } = parseTargetKey(rawKey);
           const opObj = state.ops.find(o => o.id === opId);
+          if (!opObj) return;
           const opName = opObj ? opObj.name : opId;
           const unit = opObj ? (opObj.unit || '') : '';
           const act = getActualForCycle(sec, opId, cycle);
@@ -2865,7 +3325,7 @@
         const actTotal = getActualFor(SECTORS, fp.opId);
         if (actTotal === 0 && fp.fromDate && !(fp.fromDate === '2026-11-01' && fp.toDate === '2027-10-31')) {
           if (todayStr > fp.toDate) {
-            alerts.push({ id: `fplate__${fp.opId}`, type: 'done', title: `فات موعد خطة المزرعة — ${opName}`, desc: `الفترة المخططة: من ${fp.fromDate} إلى ${fp.toDate} • المتوقع: ${Number(fp.target).toLocaleString('en-US')} • لم يُسجل فعلي بعد.` });
+            alerts.push({ id: `fplate__${fp.opId}`, type: 'upcoming', title: `فات موعد خطة المزرعة — ${opName}`, desc: `الفترة المخططة: من ${fp.fromDate} إلى ${fp.toDate} • المتوقع: ${Number(fp.target).toLocaleString('en-US')} • لم يُسجل فعلي بعد.` });
           } else if (todayStr >= fp.fromDate) {
             alerts.push({ id: `fpnow__${fp.opId}`, type: 'upcoming', title: `حان موعد بدء عملية (خطة المزرعة) — ${opName}`, desc: `الفترة المخططة: من ${fp.fromDate} إلى ${fp.toDate} • المتوقع: ${Number(fp.target).toLocaleString('en-US')}.` });
           } else if (in7 >= fp.fromDate) {
@@ -2874,19 +3334,31 @@
         }
       });
 
-      // 5. Out-of-schedule recorded logs (Early / Late)
+      // 5. Out-of-schedule logs (early / late) — informational, grouped per sector+operation.
+      //    They are COUNTED as real progress and never as "not started".
+      const timingGroups = {};
       state.logs.forEach(l => {
-        if (l.timingStatus === 'early' || l.timingStatus === 'late') {
-          const w = WEEK_MAP[l.weekId] || { label: l.weekId, from: '' };
-          const opName = state.ops.find(o => o.id === l.opId)?.name || l.opName || l.opId;
-          const lbl = l.timingStatus === 'early' ? 'تم التسجيل قبل الموعد المخطط' : 'تم التسجيل بعد الموعد المخطط';
-          alerts.push({
-            id: `timing__${l.id}`,
-            type: l.timingStatus === 'late' ? 'done' : 'upcoming',
-            title: `${lbl} — قطاع ${l.sector}`,
-            desc: `${opName} • سُجّلت في ${w.label} (${w.from}) والمفروض في الفترة: ${l.plannedWindow || '—'} • الفعلي: ${Number(l.actual).toLocaleString('en-US')}.`
-          });
-        }
+        if (l.timingStatus !== 'early' && l.timingStatus !== 'late') return;
+        if (!SECTORS.includes(l.sector)) return;
+        const opObj = state.ops.find(o => o.id === l.opId);
+        if (!opObj) return;
+        const key = `${l.sector}__${l.opId}__${l.timingStatus}`;
+        if (!timingGroups[key]) timingGroups[key] = { sector: l.sector, op: opObj, status: l.timingStatus, weeks: [], total: 0, window: l.plannedWindow || '' };
+        const g = timingGroups[key];
+        g.total += Number(l.actual) || 0;
+        if (!g.weeks.includes(l.weekId)) g.weeks.push(l.weekId);
+      });
+      Object.entries(timingGroups).forEach(([key, g]) => {
+        g.weeks.sort();
+        const first = WEEK_MAP[g.weeks[0]] || { label: g.weeks[0], from: '' };
+        const last = WEEK_MAP[g.weeks[g.weeks.length - 1]] || first;
+        const span = g.weeks.length > 1 ? `${first.label} ← ${last.label} (${g.weeks.length} أسابيع)` : `${first.label} (${first.from})`;
+        alerts.push({
+          id: `timing__${key}`,
+          type: 'timing',
+          title: `${g.status === 'early' ? 'تسجيل قبل الموعد المخطط' : 'تسجيل بعد الموعد المخطط'} — قطاع ${g.sector}`,
+          desc: `${g.op.name} • سُجّل في ${span} والمفروض في الفترة: ${g.window || '—'} • الفعلي: ${g.total.toLocaleString('en-US')} • ✔ محتسب كإنجاز فعلي (ليس «لم يبدأ»).`
+        });
       });
 
       return alerts.filter(a => !state.dismissedAlerts.includes(a.id));
@@ -2902,6 +3374,7 @@
       document.getElementById('alertCountUpcoming').textContent = alerts.filter(a => a.type === 'upcoming').length;
       document.getElementById('alertCountActive').textContent = alerts.filter(a => a.type === 'active').length;
       document.getElementById('alertCountNear').textContent = alerts.filter(a => a.type === 'near').length;
+      const _tEl = document.getElementById('alertCountTiming'); if (_tEl) _tEl.textContent = alerts.filter(a => a.type === 'timing').length;
 
       const roleNotice = document.getElementById('alertsRoleNotice');
       if (roleNotice) {
@@ -2919,10 +3392,14 @@
       }
 
       container.innerHTML = alerts.map(a => {
-        const cls = a.type === 'done'
-          ? 'bg-rose-50 border-rose-200 text-rose-900'
-          : (a.type === 'upcoming' ? 'bg-amber-50 border-amber-200 text-amber-900' : (a.type === 'active' ? 'bg-sky-50 border-sky-200 text-sky-900' : 'bg-emerald-50 border-emerald-200 text-brand-dark'));
-        const icon = a.type === 'done' ? 'alert-octagon' : (a.type === 'upcoming' ? 'calendar-clock' : (a.type === 'active' ? 'activity' : 'trending-up'));
+        const _st = {
+          done: ['bg-rose-50 border-rose-200 text-rose-900', 'alert-octagon'],
+          upcoming: ['bg-amber-50 border-amber-200 text-amber-900', 'calendar-clock'],
+          active: ['bg-sky-50 border-sky-200 text-sky-900', 'activity'],
+          near: ['bg-emerald-50 border-emerald-200 text-brand-dark', 'trending-up'],
+          timing: ['bg-indigo-50 border-indigo-200 text-indigo-900', 'calendar-check'],
+        };
+        const [cls, icon] = _st[a.type] || _st.upcoming;
         return `
           <div class="rounded-2xl border p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm ${cls}">
             <div class="flex items-start gap-3">
@@ -3057,17 +3534,107 @@
       showToast(`تم حفظ خطة المزرعة: ${opObj.name}`);
     });
 
+
+    // ── Admin: sectors management ──
+    function renderSectorAdmin() {
+      const box = document.getElementById('adminSectorsChips');
+      if (!box) return;
+      document.getElementById('adminSectorsCount').textContent = `${SECTORS.length} قطاعاً`;
+      box.innerHTML = SECTORS.map(sec => `
+        <span class="inline-flex items-center gap-1 pl-1 pr-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-bold text-brand-dark">
+          قطاع ${sec}
+          <button type="button" data-del-sector="${sec}" class="text-rose-600 hover:bg-rose-100 rounded-full p-0.5" title="حذف القطاع"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+        </span>`).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+    function addSectorFromInput() {
+      const inp = document.getElementById('adminSectorInput');
+      let v = inp.value.trim();
+      if (!v) return;
+      if (/^\d$/.test(v)) v = '0' + v;
+      if (SECTORS.includes(v)) { showToast('هذا القطاع موجود بالفعل'); return; }
+      applySectors([...SECTORS, v]);
+      inp.value = '';
+      saveState();
+      renderAll();
+      renderAdminPanel();
+      showToast(`تمت إضافة قطاع ${v} ويظهر الآن للجميع`);
+    }
+    document.getElementById('btnAddSector').addEventListener('click', addSectorFromInput);
+    document.getElementById('adminSectorInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addSectorFromInput(); } });
+    document.getElementById('adminSectorsChips').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-del-sector]');
+      if (!b) return;
+      const sec = b.dataset.delSector;
+      if (SECTORS.length <= 1) { showToast('لا يمكن حذف آخر قطاع'); return; }
+      if (!confirm(`حذف قطاع ${sec} نهائياً مع كل أهدافه وسجلاته عند الجميع؟`)) return;
+      purgeSectorData(sec);
+      applySectors(SECTORS.filter(x => x !== sec));
+      saveState();
+      renderAll();
+      renderAdminPanel();
+      showToast(`تم حذف قطاع ${sec}`);
+    });
+
+    // ── Admin: rename / edit an operation ──
+    function openRenameOp(id) {
+      const op = state.ops.find(o => o.id === id);
+      if (!op) return;
+      const old = document.getElementById('renameOpModal'); if (old) old.remove();
+      const m = document.createElement('div');
+      m.id = 'renameOpModal';
+      m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
+      const ic = 'w-full border border-emerald-300 rounded-xl px-3 py-2 text-sm font-bold bg-white text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green';
+      m.innerHTML = `<div class="bg-white rounded-2xl p-5 w-full max-w-md space-y-3 shadow-xl" dir="rtl">
+        <h3 class="text-base font-extrabold text-brand-dark">تعديل العملية</h3>
+        <div><label class="block text-xs font-bold text-brand-dark mb-1">اسم العملية</label><input id="renOpName" class="${ic}" /></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-bold text-brand-dark mb-1">الوحدة</label><input id="renOpUnit" class="${ic}" /></div>
+          <div><label class="block text-xs font-bold text-brand-dark mb-1">الإدارة</label><select id="renOpDept" class="${ic}"></select></div>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" id="renOpSave" class="px-4 py-2 rounded-xl text-xs font-bold bg-brand-green text-white hover:bg-brand-dark">حفظ</button>
+          <button type="button" id="renOpCancel" class="px-4 py-2 rounded-xl text-xs font-bold bg-gray-100 text-gray-700 hover:bg-gray-200">إلغاء</button>
+        </div></div>`;
+      document.body.appendChild(m);
+      m.querySelector('#renOpName').value = op.name;
+      m.querySelector('#renOpUnit').value = op.unit || '';
+      const dsel = m.querySelector('#renOpDept');
+      getAllDepts().forEach(d => { const o = document.createElement('option'); o.value = d; o.textContent = d; dsel.appendChild(o); });
+      dsel.value = op.dept;
+      m.querySelector('#renOpCancel').onclick = () => m.remove();
+      m.querySelector('#renOpSave').onclick = () => {
+        const name = m.querySelector('#renOpName').value.trim();
+        if (!name) { showToast('اكتب اسم العملية'); return; }
+        if (state.ops.some(o => o.id !== id && normOpText(o.name) === normOpText(name))) { showToast('يوجد عملية أخرى بنفس الاسم'); return; }
+        op.name = name;
+        op.unit = m.querySelector('#renOpUnit').value.trim();
+        op.dept = dsel.value;
+        state.logs.forEach(l => { if (l.opId === id) { l.opName = op.name; l.unit = op.unit; } });
+        if (state.farmPlans[id]) state.farmPlans[id].opName = op.name;
+        saveState();
+        m.remove();
+        renderAll();
+        renderAdminPanel();
+        showToast('تم تعديل العملية وسيظهر التعديل للجميع');
+      };
+    }
+
     // Delegate Delete Operation button inside Admin Panel
     document.getElementById('adminCycleOpsBody').addEventListener('click', (e) => {
+      const editBtn = e.target.closest('button[data-edit-op]');
+      if (editBtn) { openRenameOp(editBtn.dataset.editOp); return; }
       const btn = e.target.closest('button[data-del-op]');
       if (!btn) return;
       const id = btn.dataset.delOp;
       const opObj = state.ops.find(o => o.id === id);
       if (!opObj) return;
+      if (!confirm(`حذف العملية «${opObj.name}» نهائياً مع كل أهدافها وسجلاتها عند الجميع؟`)) return;
       state.ops = state.ops.filter(o => o.id !== id);
       state.cycleEnabledOps = (state.cycleEnabledOps || []).filter(x => x !== id);
       delete state.farmPlans[id];
       saveState();
+      purgeOpData(id, opObj.name);
       cloudPost({ action: 'deleteOp', id, name: opObj.name });
       renderAll();
       renderAdminPanel();
