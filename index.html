@@ -528,22 +528,6 @@
           </table>
         </div>
       </div>
-
-      <!-- 55-Week Matrix Overview -->
-      <div class="bg-white rounded-2xl border border-emerald-100 shadow-sm overflow-hidden">
-        <div class="px-4 sm:px-5 py-3.5 border-b border-emerald-100 bg-brand-surface flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm sm:text-base font-extrabold text-brand-dark">مصفوفة الأسابيع الكاملة (55 أسبوعاً)</h3>
-            <p class="text-xs text-gray-600">تُحدث تلقائياً مع كل عملية مضافة أو تسجيل جديد (تخضع للفلاتر بالأعلى)</p>
-          </div>
-        </div>
-        <div class="overflow-x-auto max-h-[55vh]">
-          <table class="w-full text-xs text-right border-collapse">
-            <thead id="matrixHead" class="bg-brand-dark text-white sticky top-0 z-10"></thead>
-            <tbody id="matrixBody" class="divide-y divide-emerald-50"></tbody>
-          </table>
-        </div>
-      </div>
     </section>
 
 
@@ -1502,6 +1486,35 @@
       return [...wks].sort();
     }
 
+    // Planned weeks = weeks covered by the farm plan window; Actual weeks = weeks where work was really logged
+    function getPlanWindowWeeks(opId) {
+      const fp = state.farmPlans[opId];
+      if (!fp || !fp.fromDate || !fp.toDate) return [];
+      return WEEKS.filter(w => w.to >= fp.fromDate && w.from <= fp.toDate).map(w => w.id);
+    }
+    function fmtWeekSpan(ids) {
+      if (!ids.length) return '';
+      const ws = ids.map(id => WEEK_MAP[id]).filter(Boolean).sort((a, b) => a.idx - b.idx);
+      if (!ws.length) return ids.join('، ');
+      const first = ws[0], last = ws[ws.length - 1];
+      const contiguous = (last.idx - first.idx + 1) === ws.length;
+      if (ws.length === 1) return first.label;
+      if (contiguous) return `${first.label} ← ${last.label} (${ws.length} أسابيع)`;
+      const nums = ws.map(w => String(w.idx).padStart(2, '0'));
+      return `أسابيع ${nums.length > 6 ? nums.slice(0, 6).join('، ') + ' ...' : nums.join('، ')} (${ws.length} أسابيع)`;
+    }
+    function weeksTimingTag(plannedIds, workedIds) {
+      if (!plannedIds.length || !workedIds.length) return '';
+      const p = plannedIds.map(id => WEEK_MAP[id]).filter(Boolean).sort((a, b) => a.idx - b.idx);
+      const w = workedIds.map(id => WEEK_MAP[id]).filter(Boolean).sort((a, b) => a.idx - b.idx);
+      if (!p.length || !w.length) return '';
+      if (w[w.length - 1].idx < p[0].idx) return '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800">نُفّذت قبل الموعد</span>';
+      if (w[0].idx > p[p.length - 1].idx) return '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-800">متأخرة عن الموعد</span>';
+      if (w[w.length - 1].idx > p[p.length - 1].idx) return '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-800">امتدت بعد الموعد</span>';
+      if (w[0].idx < p[0].idx) return '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800">بدأت مبكراً</span>';
+      return '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-brand-dark">في الموعد</span>';
+    }
+
     function getPlannedWeeksFor(sectors, opId) {
       const wks = new Set();
       sectors.forEach(sec => {
@@ -1964,14 +1977,17 @@
           badge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-lime-100 text-lime-800">جاري التنفيذ</span>';
         }
 
-        const plannedWks = getPlannedWeeksFor(filteredSectors, op.id);
+        const plannedWks = getPlanWindowWeeks(op.id);
+        const workedInScope = workedWks.filter(w => weekInScope(w, weekId !== 'ALL' ? weekId : null));
         const partsWks = [];
         if (plannedWks.length) {
-          partsWks.push(`<div class="text-[11px] font-bold text-amber-800">مخطط: ${plannedWks.slice(0, 2).map(id => WEEK_MAP[id]?.label || id).join('، ')}${plannedWks.length > 2 ? '...' : ''}</div>`);
+          partsWks.push(`<div class="text-[11px] font-bold text-amber-800">مخطط: ${fmtWeekSpan(plannedWks)}</div>`);
         }
-        if (workedWks.length) {
-          partsWks.push(`<div class="text-[11px] font-bold text-brand-green">فعلي: ${workedWks.slice(0, 2).map(id => WEEK_MAP[id]?.label || id).join('، ')}${workedWks.length > 2 ? '...' : ''}</div>`);
+        if (workedInScope.length) {
+          partsWks.push(`<div class="text-[11px] font-bold text-brand-green">فعلي: ${fmtWeekSpan(workedInScope)}</div>`);
         }
+        const tag = weeksTimingTag(plannedWks, workedInScope);
+        if (tag) partsWks.push(`<div class="mt-0.5">${tag}</div>`);
         const wksLabel = partsWks.length ? partsWks.join('') : '—';
 
         const tr = document.createElement('tr');
@@ -2273,40 +2289,6 @@
           });
         });
       }
-
-      // 55-Week Matrix
-      const filteredOps = getFilteredOps();
-      const filteredSectors = getFilteredSectors();
-      const activeMatrixOps = filteredOps.filter(op => getActualFor(filteredSectors, op.id) > 0 || filteredSectors.some(sec => getTargetFor(sec, op.id) > 0));
-      const shownMatrixOps = activeMatrixOps.length > 0 ? activeMatrixOps : filteredOps.slice(0, 12);
-      const thead = document.getElementById('matrixHead');
-      thead.innerHTML = `
-        <tr>
-          <th class="px-3 py-2.5 whitespace-nowrap">الأسبوع</th>
-          <th class="px-3 py-2.5 whitespace-nowrap">من</th>
-          <th class="px-3 py-2.5 whitespace-nowrap">إلى</th>
-          ${shownMatrixOps.map(op => `<th class="px-3 py-2.5 min-w-[130px]"><div>${op.name}</div><div class="text-[10px] font-normal text-lime-200">${op.dept}${op.unit ? ' • ' + op.unit : ''}</div></th>`).join('')}
-          <th class="px-3 py-2.5 whitespace-nowrap bg-brand-green">إجمالي الأسبوع</th>
-        </tr>
-      `;
-      const mBody = document.getElementById('matrixBody');
-      mBody.innerHTML = WEEKS.map((wk, idx) => {
-        let rowTot = 0;
-        const cells = shownMatrixOps.map(op => {
-          const val = getActualFor(filteredSectors, op.id, wk.id);
-          rowTot += val;
-          return `<td class="px-3 py-1.5 text-center ${val > 0 ? 'font-bold text-brand-green bg-emerald-50/60' : 'text-gray-400'}">${val > 0 ? val.toLocaleString('en-US') : '—'}</td>`;
-        }).join('');
-        return `
-          <tr class="${idx % 2 === 1 ? 'bg-brand-mint/25' : 'bg-white'}">
-            <td class="px-3 py-1.5 font-bold text-brand-dark whitespace-nowrap">${wk.label}</td>
-            <td class="px-3 py-1.5 text-gray-600 whitespace-nowrap">${wk.from}</td>
-            <td class="px-3 py-1.5 text-gray-600 whitespace-nowrap">${wk.to}</td>
-            ${cells}
-            <td class="px-3 py-1.5 text-center font-extrabold text-brand-dark bg-brand-mint/50">${rowTot > 0 ? rowTot.toLocaleString('en-US') : '—'}</td>
-          </tr>
-        `;
-      }).join('');
 
       if (window.lucide) lucide.createIcons();
     }
