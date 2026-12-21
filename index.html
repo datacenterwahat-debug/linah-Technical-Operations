@@ -698,7 +698,7 @@
         <div class="px-5 py-4 border-b border-emerald-100 bg-brand-surface flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="text-sm sm:text-base font-extrabold text-brand-dark">إدارة المتوقع (التارجت) لكل قطاع وعملية</h3>
-            <p class="text-xs text-gray-600">عدّل الرقم واضغط حفظ، أو احذف تارجت أي قطاع وعملية منفرداً بدون مسح باقي البيانات</p>
+            <p class="text-xs text-gray-600">سطر واحد لكل قطاع وعملية: عدّل المتوقع و/أو الفعلي واضغط حفظ، أو احذف التارجت منفرداً</p>
           </div>
           <input id="adminTargetSearch" type="text" placeholder="ابحث بالقطاع أو اسم العملية..." class="border border-emerald-200 rounded-xl px-3 py-1.5 text-xs bg-white w-56 focus:outline-none focus:ring-2 focus:ring-brand-green" />
         </div>
@@ -711,6 +711,8 @@
                 <th class="px-3 py-2.5 min-w-[180px]">العملية</th>
                 <th class="px-3 py-2.5">الوحدة</th>
                 <th class="px-3 py-2.5">المتوقع (التارجت)</th>
+                <th class="px-3 py-2.5">الفعلي (المنجز)</th>
+                <th class="px-3 py-2.5">الإنجاز</th>
                 <th class="px-3 py-2.5 text-center">حفظ / حذف</th>
               </tr>
             </thead>
@@ -917,7 +919,7 @@
       }
       return { opId: String(k), cycle: '1' };
     };
-    const DEFAULT_DEPTS = ['الزراعة', 'الفنية', 'الصيانة', 'الميكنة'];
+    const DEFAULT_DEPTS = ['الزراعة', 'الفنية'];
     const DEFAULT_EMPLOYEES = {
       '2192': 'محمد جمال علوان',
       '2277': 'عبد الحليم ابراهيم',
@@ -926,7 +928,7 @@
       '2892': 'محمد جمال',
     };
 
-    const DEFAULT_OPS = [{"id": "op1", "name": "تقليم النخيل( قص الجريد الجاف )", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op2", "name": "إزالة الحشائش يدوياً", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op3", "name": "تجميع المخلفات بين النخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op4", "name": "نقل المخلفات لخارج القطاعات", "unit": "م3", "dept": "الميكنة"}, {"id": "op5", "name": "تشويك النخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op6", "name": "تلقيح يدوي", "unit": "سباطة", "dept": "الزراعة"}, {"id": "op7", "name": "تلقيح بالتعفير اليدوي", "unit": "سباطة", "dept": "الزراعة"}, {"id": "op8", "name": "تلقيح آلي", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op9", "name": "خف الثمار ( سربنة )", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op10", "name": "خف الثمار ( قص شماريخ )", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op11", "name": "تقويس عذوق النخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op12", "name": "تركيب أكياس التغطية", "unit": "كيس", "dept": "الزراعة"}, {"id": "op13", "name": "حصاد النخيل", "unit": "كجم", "dept": "الزراعة"}, {"id": "op14", "name": "إزالة سبايط النخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op15", "name": "إزالة أكياس تغطية النخيل", "unit": "كيس", "dept": "الزراعة"}, {"id": "op16", "name": "تقليع فسائل النخيل", "unit": "فسيلة", "dept": "الزراعة"}, {"id": "op17", "name": "تقليع الرواكيب الهوائية", "unit": "راكوب", "dept": "الزراعة"}, {"id": "op18", "name": "تقليع نخيل الطفرات", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op19", "name": "نقل السيوي لقطاع ....", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op20", "name": "الحفر للخدمة الشتوية", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op21", "name": "توزيع السماد العضوي", "unit": "م3", "dept": "الزراعة"}, {"id": "op22", "name": "تقليب وترديم كمبوست الخدمة الشتوية", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op23", "name": "رش حشري نوفمبر .....", "unit": "فدان", "dept": "الفنية"}, {"id": "op24", "name": "رش فطري يناير ....", "unit": "فدان", "dept": "الفنية"}, {"id": "op25", "name": "تسميد كيماوي دفعة يناير ....", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op26", "name": "حفر جور الزراعات الجديدة", "unit": "جورة", "dept": "الزراعة"}, {"id": "op27", "name": "توزيع الكمبوست للزراعات الجديدة", "unit": "م3", "dept": "الزراعة"}, {"id": "op28", "name": "تقليب وترديم الكمبوست بالزراعات الجديدة", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op29", "name": "حفر خطوط شبكات الري بالزراعات الجديدة", "unit": "متر", "dept": "الصيانة"}, {"id": "op30", "name": "تنفيذ شبكة ري الزراعات الجديدة", "unit": "فدان", "dept": "الصيانة"}, {"id": "op31", "name": "فرم المخلفات", "unit": "م3", "dept": "الميكنة"}, {"id": "op32", "name": "تقليع الكازورينا", "unit": "شجرة", "dept": "الزراعة"}, {"id": "op33", "name": "حصاد الزيتون", "unit": "كجم", "dept": "الزراعة"}, {"id": "op34", "name": "حصاد الليمون", "unit": "كجم", "dept": "الزراعة"}];
+    const DEFAULT_OPS = [{"id": "op1", "name": "تقليم النخيل( قص الجريد الجاف )", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op2", "name": "إزالة الحشائش يدوياً", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op3", "name": "تجميع المخلفات بين النخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op5", "name": "تشويك النخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op6", "name": "تلقيح يدوي", "unit": "سباطة", "dept": "الزراعة"}, {"id": "op7", "name": "تلقيح بالتعفير اليدوي", "unit": "سباطة", "dept": "الزراعة"}, {"id": "op8", "name": "تلقيح آلي", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op9", "name": "خف الثمار ( سربنة )", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op10", "name": "خف الثمار ( قص شماريخ )", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op11", "name": "تقويس عذوق النخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op12", "name": "تركيب أكياس التغطية", "unit": "كيس", "dept": "الزراعة"}, {"id": "op13", "name": "حصاد النخيل", "unit": "كجم", "dept": "الزراعة"}, {"id": "op14", "name": "إزالة سبايط النخيل", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op15", "name": "إزالة أكياس تغطية النخيل", "unit": "كيس", "dept": "الزراعة"}, {"id": "op16", "name": "تقليع فسائل النخيل", "unit": "فسيلة", "dept": "الزراعة"}, {"id": "op17", "name": "تقليع الرواكيب الهوائية", "unit": "راكوب", "dept": "الزراعة"}, {"id": "op18", "name": "تقليع نخيل الطفرات", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op19", "name": "نقل السيوي لقطاع ....", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op20", "name": "الحفر للخدمة الشتوية", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op21", "name": "توزيع السماد العضوي", "unit": "م3", "dept": "الزراعة"}, {"id": "op22", "name": "تقليب وترديم كمبوست الخدمة الشتوية", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op23", "name": "رش حشري نوفمبر .....", "unit": "فدان", "dept": "الفنية"}, {"id": "op24", "name": "رش فطري يناير ....", "unit": "فدان", "dept": "الفنية"}, {"id": "op25", "name": "تسميد كيماوي دفعة يناير ....", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op26", "name": "حفر جور الزراعات الجديدة", "unit": "جورة", "dept": "الزراعة"}, {"id": "op27", "name": "توزيع الكمبوست للزراعات الجديدة", "unit": "م3", "dept": "الزراعة"}, {"id": "op28", "name": "تقليب وترديم الكمبوست بالزراعات الجديدة", "unit": "نخلة", "dept": "الزراعة"}, {"id": "op32", "name": "تقليع الكازورينا", "unit": "شجرة", "dept": "الزراعة"}, {"id": "op33", "name": "حصاد الزيتون", "unit": "كجم", "dept": "الزراعة"}, {"id": "op34", "name": "حصاد الليمون", "unit": "كجم", "dept": "الزراعة"}];
 
     function buildWeeks() {
       const result = [];
@@ -1017,6 +1019,8 @@
         toggleText.textContent = 'دخول الأدمن';
       }
       syncExpectedInput();
+      if (typeof renderFarmPlans === 'function') renderFarmPlans();
+      if (isAdmin && typeof renderAdminPanel === 'function') renderAdminPanel();
       if (typeof renderAlertsPage === 'function') renderAlertsPage();
       if (window.lucide) lucide.createIcons();
     }
@@ -1109,9 +1113,53 @@
       return s;
     }
 
+    // One-time cleanup: the old default departments "الصيانة" and "الميكنة" are removed
+    // (with their operations if they have no data). Admin can add them again at any time.
+    function cleanupLegacyDepts() {
+      const LEG = ['الصيانة', 'الميكنة'];
+      const hasData = (id) => state.logs.some(l => l.opId === id)
+        || Object.values(state.sectorTargets || {}).some(m => Object.keys(m).some(k => parseTargetKey(k).opId === id))
+        || !!(state.farmPlans && state.farmPlans[id]);
+      state.ops = state.ops.filter(o => !(LEG.includes(o.dept) && !hasData(o.id)));
+      const removed = state.departments.filter(d => LEG.includes(d) && !state.ops.some(o => o.dept === d));
+      state.departments = state.departments.filter(d => !removed.includes(d));
+      state.cleanupV1 = true;
+      if (currentRole === 'admin' && getSheetApiUrl().startsWith('https://')) removed.forEach(name => cloudPost({ action: 'deleteDept', name }));
+    }
+    // One row per (sector, operation, cycle): resolve legacy keys / op names to the real operation id
+    function canonTargetKey(raw) {
+      const { opId, cycle } = parseTargetKey(String(raw));
+      const op = state.ops.find(o => o.id === opId) || findOpMatch(opId, opId);
+      return op ? targetKey(op.id, cycle) : null;
+    }
+    function normalizeAllTargets() {
+      const out = {};
+      Object.keys(state.sectorTargets || {}).forEach(sec => {
+        const m = state.sectorTargets[sec] || {};
+        const keys = Object.keys(m).sort((a, b) => (b.includes('__c') ? 1 : 0) - (a.includes('__c') ? 1 : 0));
+        keys.forEach(k => {
+          const ck = canonTargetKey(k);
+          const n = Number(m[k]) || 0;
+          if (!ck || n <= 0) return;
+          if (!out[sec]) out[sec] = {};
+          if (out[sec][ck] === undefined) out[sec][ck] = n;
+        });
+      });
+      state.sectorTargets = out;
+      const pw = {};
+      Object.keys(state.plannedWeeks || {}).forEach(sec => {
+        Object.keys(state.plannedWeeks[sec] || {}).forEach(k => {
+          const ck = canonTargetKey(k);
+          if (ck && out[sec] && out[sec][ck] !== undefined) { if (!pw[sec]) pw[sec] = {}; pw[sec][ck] = state.plannedWeeks[sec][k]; }
+        });
+      });
+      state.plannedWeeks = pw;
+    }
+
     function structurePayload() {
       return {
         v: 1,
+        cleanupV1: true,
         sectors: SECTORS.slice(),
         ops: state.ops,
         departments: state.departments,
@@ -1163,6 +1211,7 @@
     }
 
     function applyStructure(st) {
+      const needCleanup = !st.cleanupV1;
       if (Array.isArray(st.sectors) && st.sectors.length) applySectors(st.sectors);
       state.ops = st.ops.filter(o => o && o.id && o.name).map(o => ({ id: String(o.id), name: String(o.name), unit: o.unit || '', dept: o.dept || 'الزراعة' }));
       if (Array.isArray(st.departments)) state.departments = [...new Set(st.departments.filter(Boolean))];
@@ -1170,6 +1219,7 @@
       if (st.employees && typeof st.employees === 'object') state.employees = { ...st.employees };
       state.cycleEnabledOps = Array.isArray(st.cycleEnabledOps) ? st.cycleEnabledOps.slice() : [];
       state.dismissedAlerts = Array.isArray(st.dismissedAlerts) ? st.dismissedAlerts.slice() : [];
+      if (needCleanup) cleanupLegacyDepts();
     }
 
     async function pullFromCloud(silent = false, opts = {}) {
@@ -1206,6 +1256,7 @@
           if (data.employees && typeof data.employees === 'object' && Object.keys(data.employees).length) {
             state.employees = { ...state.employees, ...data.employees };
           }
+          cleanupLegacyDepts();
         }
         const pin = readConfigValue(data, 'adminPin');
         if (pin && /^\d{6}$/.test(String(pin))) state.adminPin = String(pin);
@@ -1236,6 +1287,7 @@
             put(sec, k, n);
           });
           state.sectorTargets = fresh;
+          normalizeAllTargets();
         }
 
         // 3) Farm plans — replaced
@@ -1270,6 +1322,7 @@
               opId: op ? op.id : (l.opId || ''),
               opName: op ? op.name : (l.opName || l.opId || ''),
               unit: op ? (op.unit || '') : (l.unit || ''),
+              dept: op ? op.dept : l.dept,
             };
           });
         }
@@ -1546,7 +1599,7 @@
         SECTORS.map(s => `<option value="${s}">قطاع ${s}</option>`).join('');
       secSel.value = SECTORS.includes(prevSec) ? prevSec : 'ALL';
 
-      const opsForDept = state.ops;
+      const opsForDept = state.ops.filter(o => deptSel.value === 'ALL' || o.dept === deptSel.value);
       opSel.innerHTML = '<option value="ALL">جميع العمليات</option>' +
         opsForDept.map(o => `<option value="${o.id}">${o.name}${o.unit ? " (" + o.unit + ")" : ""}</option>`).join('');
       opSel.value = opsForDept.some(o => o.id === prevOp) ? prevOp : 'ALL';
@@ -1910,7 +1963,7 @@
       if (sector !== 'ALL') parts.push(`القطاع: ${sector}`);
       if (weekId && weekId !== 'ALL') {
         const wkObj = WEEK_MAP[weekId];
-        if (wkObj) parts.push(`تراكمي حتى ${wkObj.label}`);
+        if (wkObj) parts.push(`ملاحظات حتى ${wkObj.label}`);
       }
       if (opId !== 'ALL') {
         const found = state.ops.find(o => o.id === opId);
@@ -1943,7 +1996,7 @@
 
       const activeOnly = filteredOps.filter(op => {
         const t = filteredSectors.reduce((acc, s) => acc + getTargetFor(s, op.id), 0) || (sector === 'ALL' ? Number(state.farmPlans[op.id]?.target || 0) : 0);
-        const a = getActualFor(filteredSectors, op.id, weekId !== 'ALL' ? weekId : null);
+        const a = getActualFor(filteredSectors, op.id, null);
         return t > 0 || a > 0;
       });
       const shownDashOps = activeOnly;
@@ -1956,7 +2009,7 @@
       shownDashOps.forEach((op, idx) => {
         const secTgt = filteredSectors.reduce((acc, s) => acc + getTargetFor(s, op.id), 0);
         const target = (sector === 'ALL' && state.farmPlans[op.id]?.target) ? Number(state.farmPlans[op.id].target) : secTgt;
-        const achieved = getActualFor(filteredSectors, op.id, weekId !== 'ALL' ? weekId : null);
+        const achieved = getActualFor(filteredSectors, op.id, null);
         const workedWks = getWorkedWeeksFor(filteredSectors, op.id);
         workedWks.forEach(w => allWorkedWeeksSet.add(w));
 
@@ -1981,7 +2034,7 @@
         }
 
         const plannedWks = getPlanWindowWeeks(op.id);
-        const workedInScope = workedWks.filter(w => weekInScope(w, weekId !== 'ALL' ? weekId : null));
+        const workedInScope = workedWks;
         const partsWks = [];
         if (plannedWks.length) {
           partsWks.push(`<div class="text-[11px] font-bold text-amber-800">مخطط: ${fmtWeekSpan(plannedWks)}</div>`);
@@ -2030,21 +2083,30 @@
       document.getElementById('kpiRemBar').style.width = `${Math.min(100, Math.max(0, remPct))}%`;
       {
         const noteEl = document.getElementById('kpiRemNote');
-        if (weekId && weekId !== 'ALL' && totalRem > totalRemNowSum) {
-          const later = totalRem - totalRemNowSum;
-          noteEl.textContent = `المتبقي الفعلي حالياً: ${totalRemNowSum.toLocaleString('en-US')} — منها ${later.toLocaleString('en-US')} أُنجزت في أسابيع بعد ${WEEK_MAP[weekId] ? WEEK_MAP[weekId].label : weekId}`;
+        const wkLabel = (weekId && weekId !== 'ALL') ? (WEEK_MAP[weekId] ? WEEK_MAP[weekId].label : weekId) : '';
+        if (wkLabel) {
+          const _opSet = new Set(shownDashOps.map(o => o.id));
+          const _secSet = new Set(filteredSectors);
+          let upTo = 0, inWeek = 0, after = 0;
+          state.logs.forEach(l => {
+            if (!_opSet.has(l.opId) || !_secSet.has(l.sector)) return;
+            const n = Number(l.actual) || 0;
+            const lw = WEEK_MAP[l.weekId], sw = WEEK_MAP[weekId];
+            if (!lw || !sw) return;
+            if (lw.idx <= sw.idx) upTo += n;
+            if (l.weekId === weekId) inWeek += n;
+            if (lw.idx > sw.idx) after += n;
+          });
+          noteEl.textContent = after > 0
+            ? `ملاحظة: تم تنفيذ ${after.toLocaleString('en-US')} بعد ${wkLabel} وهو محسوب في المنجز وليس متبقياً`
+            : 'من إجمالي المتوقع';
+          document.getElementById('kpiWeeksWorked').textContent = `حتى ${wkLabel}: ${upTo.toLocaleString('en-US')} • في ${wkLabel} فقط: ${inWeek.toLocaleString('en-US')}`;
         } else {
           noteEl.textContent = 'من إجمالي المتوقع';
+          document.getElementById('kpiWeeksWorked').textContent = `${allWorkedWeeksSet.size} أسبوع عمل فعلي`;
         }
       }
-      if (weekId && weekId !== 'ALL') {
-        const _opSet = new Set(shownDashOps.map(o => o.id));
-        const _secSet = new Set(filteredSectors);
-        const inWeek = state.logs.reduce((acc, l) => acc + ((l.weekId === weekId && _opSet.has(l.opId) && _secSet.has(l.sector)) ? (Number(l.actual) || 0) : 0), 0);
-        document.getElementById('kpiWeeksWorked').textContent = `تراكمي حتى ${WEEK_MAP[weekId] ? WEEK_MAP[weekId].label : weekId} • المنجز في هذا الأسبوع فقط: ${inWeek.toLocaleString('en-US')}`;
-      } else {
-        document.getElementById('kpiWeeksWorked').textContent = `${allWorkedWeeksSet.size} أسبوع عمل فعلي`;
-      }
+
 
       // Sector worked weeks card
       const secWeeksCard = document.getElementById('sectorWeeksCard');
@@ -2161,7 +2223,7 @@
 
       // 3. Sectors Chart (Total Expected & Completion % per sector)
       const secLabels = SECTORS.map(s => `قطاع ${s}`);
-      const secStats = SECTORS.map(s => getSectorStats(s, filteredOps, weekId !== 'ALL' ? weekId : null));
+      const secStats = SECTORS.map(s => getSectorStats(s, filteredOps, null));
       const secExpectedData = secStats.map(x => x.exp);
       const secPctData = secStats.map(x => x.exp > 0 ? Number(((x.act / x.exp) * 100).toFixed(1)) : 0);
       const secDetails = secStats.map(x => x.items.map(it => `${it.op.name}: ${fmtN(it.actual)} / ${fmtN(it.target)}`));
@@ -2211,7 +2273,7 @@
         }
       });
 
-      renderSectorSummary(filteredOps, filteredSectors, weekId);
+      renderSectorSummary(filteredOps, filteredSectors, 'ALL');
       attachHorizontalWheelScroll('opsChartScroll');
       attachHorizontalWheelScroll('weeklyChartScroll');
       attachHorizontalWheelScroll('sectorsChartScroll');
@@ -2951,6 +3013,11 @@
         deptBody.querySelectorAll('button[data-del-dept]').forEach(btn => {
           btn.addEventListener('click', () => {
             const name = btn.dataset.delDept;
+            const deptOps = state.ops.filter(o => o.dept === name);
+            if (!confirm(deptOps.length ? `حذف الإدارة «${name}» سيحذف أيضاً عملياتها (${deptOps.length}) وكل بياناتها عند الجميع. متابعة؟` : `حذف الإدارة «${name}»؟`)) return;
+            deptOps.forEach(o => { purgeOpData(o.id, o.name); cloudPost({ action: 'deleteOp', id: o.id, name: o.name }); });
+            state.ops = state.ops.filter(o => o.dept !== name);
+            state.cycleEnabledOps = (state.cycleEnabledOps || []).filter(id => state.ops.some(o => o.id === id));
             state.departments = state.departments.filter(x => x !== name);
             saveState();
             cloudPost({ action: 'deleteDept', name });
@@ -2980,7 +3047,7 @@
           const isOn = (state.cycleEnabledOps || []).includes(o.id);
           return `
             <tr class="${isOn ? 'bg-emerald-50/70' : 'bg-white'} hover:bg-brand-mint/40">
-              <td class="px-3 py-2">${o.dept}</td>
+              <td class="px-3 py-2"><select data-op-dept="${o.id}" class="border border-emerald-200 rounded-lg px-2 py-1 text-xs font-bold bg-white text-brand-dark">${getAllDepts().map(d => `<option value="${d}" ${d === o.dept ? 'selected' : ''}>${d}</option>`).join('')}</select></td>
               <td class="px-3 py-2 font-bold text-brand-dark">${o.name}</td>
               <td class="px-3 py-2">${o.unit || '—'}</td>
               <td class="px-3 py-2 text-center">
@@ -3017,82 +3084,96 @@
       const tgtBody = document.getElementById('adminTargetsBody');
       const q = (document.getElementById('adminTargetSearch')?.value || '').trim().toLowerCase();
       if (tgtBody) {
-        const list = [];
-        Object.keys(state.sectorTargets).sort().forEach(sec => {
-          const map = state.sectorTargets[sec] || {};
-          Object.keys(map).forEach(rawKey => {
-            const { opId, cycle } = parseTargetKey(rawKey);
-            const opObj = state.ops.find(o => o.id === opId);
-            const opName = `${opObj ? opObj.name : opId} (${cycleLabel(cycle)})`;
-            if (q && !`${sec} ${opName} ${opObj ? opObj.dept : ''}`.toLowerCase().includes(q)) return;
-            list.push({ sec, opId: rawKey, opName, dept: opObj ? opObj.dept : '', unit: opObj ? (opObj.unit || '') : '', target: Number(map[rawKey]) || 0 });
-          });
-        });
-        tgtBody.innerHTML = list.length ? list.map(t => `
+        // one row per sector+operation(+cycle): expected box next to actual box
+        const rowsMap = new Map();
+        const addRow = (sec, ck) => {
+          const { opId, cycle } = parseTargetKey(ck);
+          const op = state.ops.find(o => o.id === opId);
+          if (!op || !SECTORS.includes(sec)) return;
+          const id = `${sec}|${ck}`;
+          if (rowsMap.has(id)) return;
+          rowsMap.set(id, { id, sec, ck, op, cycle, target: Number((state.sectorTargets[sec] || {})[ck]) || 0, actual: actualForCycleWeek(sec, op.id, cycle, null) });
+        };
+        Object.keys(state.sectorTargets).forEach(sec => Object.keys(state.sectorTargets[sec] || {}).forEach(k => addRow(sec, canonTargetKey(k) || k)));
+        state.logs.forEach(l => { if (l.sector && l.opId) addRow(l.sector, targetKey(l.opId, l.cycle)); });
+        let list = [...rowsMap.values()].sort((x, y) => sortSectors(x.sec, y.sec) || x.op.name.localeCompare(y.op.name, 'ar') || String(x.cycle).localeCompare(String(y.cycle)));
+        if (q) list = list.filter(r => `${r.sec} ${r.op.name} ${r.op.dept}`.toLowerCase().includes(q));
+        const cyc = (r) => ((state.cycleEnabledOps || []).includes(r.op.id) || r.cycle !== '1') ? ` (${cycleLabel(r.cycle)})` : '';
+        const inp = 'w-24 border border-emerald-300 rounded-lg px-2 py-1 text-right font-bold';
+        tgtBody.innerHTML = list.length ? list.map((r, i) => {
+          const pct = r.target > 0 ? (r.actual / r.target) * 100 : 0;
+          return `
           <tr class="hover:bg-brand-mint/30">
-            <td class="px-3 py-2 font-bold">قطاع ${t.sec}</td>
-            <td class="px-3 py-2">${t.dept}</td>
-            <td class="px-3 py-2 font-bold text-brand-dark">${t.opName}</td>
-            <td class="px-3 py-2">${t.unit || '—'}</td>
-            <td class="px-3 py-2">
-              <input type="number" min="0" value="${t.target}" data-tgt-input="${t.sec}__${t.opId}" class="w-24 border border-emerald-300 rounded-lg px-2 py-1 text-right font-bold" />
-            </td>
+            <td class="px-3 py-2 font-bold">قطاع ${r.sec}</td>
+            <td class="px-3 py-2">${r.op.dept}</td>
+            <td class="px-3 py-2 font-bold text-brand-dark">${r.op.name}${cyc(r)}</td>
+            <td class="px-3 py-2">${r.op.unit || '—'}</td>
+            <td class="px-3 py-2"><input type="number" min="0" value="${r.target}" data-tgt-exp="${i}" class="${inp}" /></td>
+            <td class="px-3 py-2"><input type="number" min="0" value="${r.actual}" data-tgt-act="${i}" class="${inp} bg-lime-50" /></td>
+            <td class="px-3 py-2 font-bold ${pct >= 100 ? 'text-brand-green' : 'text-gray-600'}">${pct.toFixed(0)}%</td>
             <td class="px-3 py-2 text-center">
               <div class="inline-flex items-center gap-1">
-                <button type="button" data-save-tgt="${t.sec}__${t.opId}" class="px-2.5 py-1 rounded-lg bg-brand-green text-white text-[11px] font-bold hover:bg-brand-dark">حفظ</button>
-                <button type="button" data-del-tgt="${t.sec}__${t.opId}" class="text-rose-600 hover:bg-rose-50 p-1 rounded-lg" title="حذف هذا التارجت"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                <button type="button" data-save-tgt="${i}" class="px-2.5 py-1 rounded-lg bg-brand-green text-white text-[11px] font-bold hover:bg-brand-dark">حفظ</button>
+                <button type="button" data-del-tgt="${i}" class="text-rose-600 hover:bg-rose-50 p-1 rounded-lg" title="حذف هذا التارجت"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
               </div>
             </td>
-          </tr>
-        `).join('') : '<tr><td colspan="6" class="px-3 py-6 text-center text-gray-500">لا توجد تارجتات قطاعات مسجلة</td></tr>';
+          </tr>`;
+        }).join('') : '<tr><td colspan="8" class="px-3 py-6 text-center text-gray-500">لا توجد تارجتات قطاعات مسجلة</td></tr>';
 
         tgtBody.querySelectorAll('button[data-save-tgt]').forEach(btn => {
           btn.addEventListener('click', () => {
-            const fullKey = btn.dataset.saveTgt;
-            const sep = fullKey.indexOf('__');
-            const sec = fullKey.slice(0, sep);
-            const rawKey = fullKey.slice(sep + 2);
-            const { opId, cycle } = parseTargetKey(rawKey);
-            const inp = tgtBody.querySelector(`input[data-tgt-input="${fullKey}"]`);
-            const val = Math.max(0, Number(inp?.value) || 0);
-            const opObj = state.ops.find(o => o.id === opId);
-            const opName = opObj ? opObj.name : opId;
-            if (!state.sectorTargets[sec]) state.sectorTargets[sec] = {};
-            state.sectorTargets[sec][rawKey] = val;
+            const r = list[Number(btn.dataset.saveTgt)];
+            if (!r) return;
+            const tv = Math.max(0, Number(tgtBody.querySelector(`input[data-tgt-exp="${btn.dataset.saveTgt}"]`)?.value) || 0);
+            const av = Math.max(0, Number(tgtBody.querySelector(`input[data-tgt-act="${btn.dataset.saveTgt}"]`)?.value) || 0);
+            let msgs = [];
+            if (tv !== r.target) {
+              if (!state.sectorTargets[r.sec]) state.sectorTargets[r.sec] = {};
+              state.sectorTargets[r.sec][r.ck] = tv;
+              cloudPost({ action: 'upsertTarget', sector: r.sec, opId: r.ck, rawOpId: r.op.id, cycle: r.cycle, opName: r.op.name, unit: r.op.unit || '', target: tv });
+              msgs.push('المتوقع');
+            }
+            if (av !== r.actual) {
+              // the admin sets the TOTAL actual: the difference is stored as one adjustment entry
+              const mine = state.logs.filter(l => l.sector === r.sec && l.opId === r.op.id && String(l.cycle || '1') === String(r.cycle));
+              const lastWk = mine.map(l => l.weekId).filter(w => WEEK_MAP[w]).sort((a, b) => WEEK_MAP[b].idx - WEEK_MAP[a].idx)[0];
+              const adj = {
+                id: 'log_' + Date.now() + '_adj_' + Math.random().toString(36).slice(2, 6),
+                weekId: lastWk || getCurrentWeekId(), dept: r.op.dept, sector: r.sec, cycle: r.cycle,
+                opId: r.op.id, opName: r.op.name, unit: r.op.unit || '', actual: av - r.actual,
+                recorderCode: 'ADMIN', recorderName: 'تعديل الأدمن', timingStatus: 'on_time', plannedWindow: '',
+                createdAt: new Date().toISOString(),
+              };
+              state.logs.push(adj);
+              cloudPost({ action: 'addLog', log: adj, sectorTarget: null });
+              msgs.push('الفعلي');
+            }
+            if (!msgs.length) { showToast('لا يوجد تغيير للحفظ'); return; }
             saveState();
-            cloudPost({ action: 'upsertTarget', sector: sec, opId: rawKey, rawOpId: opId, cycle, opName, unit: opObj ? (opObj.unit || '') : '', target: val });
-            renderDashboard();
-            renderLogsAndMatrix();
-            if (typeof renderAlertsPage === 'function') renderAlertsPage();
-            showToast(`تم تعديل تارجت قطاع ${sec} (${opName})`);
+            renderAll();
+            renderAdminPanel();
+            showToast(`تم تعديل ${msgs.join(' و')} — قطاع ${r.sec} (${r.op.name})`);
           });
         });
 
         tgtBody.querySelectorAll('button[data-del-tgt]').forEach(btn => {
           btn.addEventListener('click', () => {
-            const fullKey = btn.dataset.delTgt;
-            const sep = fullKey.indexOf('__');
-            const sec = fullKey.slice(0, sep);
-            const rawKey = fullKey.slice(sep + 2);
-            const { opId, cycle } = parseTargetKey(rawKey);
-            const opObj = state.ops.find(o => o.id === opId);
-            const opName = opObj ? opObj.name : opId;
-            if (state.sectorTargets[sec]) {
-              delete state.sectorTargets[sec][rawKey];
-              if (rawKey !== opId) delete state.sectorTargets[sec][opId];
-              if (!Object.keys(state.sectorTargets[sec]).length) delete state.sectorTargets[sec];
+            const r = list[Number(btn.dataset.delTgt)];
+            if (!r) return;
+            if (!confirm(`حذف تارجت قطاع ${r.sec} (${r.op.name}) فقط؟ سجلات الفعلي لن تُحذف.`)) return;
+            if (state.sectorTargets[r.sec]) {
+              delete state.sectorTargets[r.sec][r.ck];
+              if (r.cycle === '1') delete state.sectorTargets[r.sec][r.op.id];
+              if (!Object.keys(state.sectorTargets[r.sec]).length) delete state.sectorTargets[r.sec];
             }
-            if (state.plannedWeeks[sec]) {
-              delete state.plannedWeeks[sec][rawKey];
-              if (rawKey !== opId) delete state.plannedWeeks[sec][opId];
-            }
+            if (state.plannedWeeks[r.sec]) { delete state.plannedWeeks[r.sec][r.ck]; if (r.cycle === '1') delete state.plannedWeeks[r.sec][r.op.id]; }
             saveState();
-            cloudPost({ action: 'deleteTarget', sector: sec, opId: rawKey, rawOpId: opId, cycle, opName });
+            // the sheet may hold the row under the cycle key, the plain id or the operation name
+            const variants = [r.ck, ...(r.cycle === '1' ? [r.op.id, r.op.name] : [])];
+            runJob(async () => { for (const v of variants) await cloudPost({ action: 'deleteTarget', sector: r.sec, opId: v, rawOpId: r.op.id, cycle: r.cycle, opName: r.op.name }); });
+            renderAll();
             renderAdminPanel();
-            renderDashboard();
-            renderLogsAndMatrix();
-            if (typeof renderAlertsPage === 'function') renderAlertsPage();
-            showToast(`تم حذف تارجت قطاع ${sec} (${opName}) بنجاح`);
+            showToast(`تم حذف تارجت قطاع ${r.sec} (${r.op.name})`);
           });
         });
       }
@@ -3518,6 +3599,7 @@
       const fromDate = document.getElementById('planFromDate').value || '2026-11-01';
       const toDate = document.getElementById('planToDate').value || '2027-10-31';
       if (!opObj || target <= 0) return;
+      if (currentRole !== 'admin' && state.farmPlans[opId]) { showToast('خطة هذه العملية مسجّلة بالفعل — التعديل أو الحذف للأدمن فقط'); return; }
       const plan = { opId, opName: opObj.name, target, fromDate, toDate };
       state.farmPlans[opId] = plan;
       saveState();
@@ -3615,6 +3697,20 @@
     }
 
     // Delegate Delete Operation button inside Admin Panel
+    document.getElementById('adminCycleOpsBody').addEventListener('change', (e) => {
+      const sel = e.target.closest('select[data-op-dept]');
+      if (!sel) return;
+      const op = state.ops.find(o => o.id === sel.dataset.opDept);
+      if (!op) return;
+      op.dept = sel.value;
+      state.logs.forEach(l => { if (l.opId === op.id) l.dept = op.dept; });
+      saveState();
+      populateFilterControls();
+      populateEntryFormControls();
+      renderAll();
+      renderAdminPanel();
+      showToast(`تم نقل «${op.name}» إلى إدارة ${op.dept}`);
+    });
     document.getElementById('adminCycleOpsBody').addEventListener('click', (e) => {
       const editBtn = e.target.closest('button[data-edit-op]');
       if (editBtn) { openRenameOp(editBtn.dataset.editOp); return; }
@@ -3637,6 +3733,8 @@
 
     // ── Init ──
     loadState();
+    if (!state.cleanupV1) { cleanupLegacyDepts(); saveState(); }
+    normalizeAllTargets();
     renderAll();
     applyRoleUI();
     pullFromCloud(true);
