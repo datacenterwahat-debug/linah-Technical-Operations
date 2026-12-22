@@ -108,7 +108,7 @@
         </button>
         <button type="button" data-tab="matrix" class="nav-tab tab-inactive inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap border border-emerald-100">
           <i data-lucide="clipboard-list" class="w-4 h-4"></i>
-          <span>السجل الأسبوعي الكامل</span>
+          <span>التسجيل</span>
         </button>
         <button type="button" data-tab="alerts" class="nav-tab tab-inactive inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap border border-amber-200">
           <i data-lucide="bell-ring" class="w-4 h-4 text-amber-600"></i>
@@ -132,9 +132,21 @@
         <select id="opFilter" aria-label="فلتر العمليات" class="text-xs sm:text-sm font-bold border border-emerald-200 rounded-xl px-2.5 py-1.5 bg-brand-surface text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green">
           <option value="ALL">جميع العمليات</option>
         </select>
-        <select id="weekFilter" aria-label="فلتر الأسابيع" class="text-xs sm:text-sm font-bold border border-emerald-200 rounded-xl px-2.5 py-1.5 bg-brand-surface text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green">
+        <select id="monthFilter" aria-label="فلتر الشهور" class="text-xs sm:text-sm font-bold border border-emerald-200 rounded-xl px-2.5 py-1.5 bg-brand-surface text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green">
+          <option value="ALL">جميع الشهور</option>
+        </select>
+        <select id="weekFilter" aria-label="فلتر الأسابيع" class="hidden text-xs sm:text-sm font-bold border border-emerald-200 rounded-xl px-2.5 py-1.5 bg-brand-surface text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green">
           <option value="ALL">جميع الأسابيع</option>
         </select>
+      </div>
+      <div id="monthDayFilterBar" class="hidden w-full pt-2 flex flex-wrap items-center gap-2 text-xs">
+        <span class="font-bold text-brand-dark">تصفية أدق داخل الشهر:</span>
+        <select id="subWeekFilter" aria-label="الأسبوع داخل الشهر" class="font-bold border border-emerald-200 rounded-lg px-2 py-1 bg-brand-surface text-brand-dark focus:outline-none focus:ring-1 focus:ring-brand-green">
+          <option value="ALL">كل أسابيع الشهر</option>
+        </select>
+        <input id="dayFilterInput" type="date" aria-label="تصفية باليوم" class="font-bold border border-emerald-200 rounded-lg px-2 py-1 bg-white text-brand-dark focus:outline-none focus:ring-1 focus:ring-brand-green" />
+        <span id="calcWeekBadge" class="hidden px-2.5 py-1 rounded-full bg-lime-100 text-brand-dark font-extrabold"></span>
+        <button type="button" id="btnClearDayFilter" class="hidden text-rose-600 font-bold hover:underline">مسح اليوم</button>
       </div>
     </div>
   </header>
@@ -264,7 +276,7 @@
           </div>
           <button type="button" id="btnGoToMatrix" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-green text-white hover:bg-brand-dark transition">
             <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>تسجيل في السجل الأسبوعي</span>
+            <span>انتقال إلى التسجيل</span>
           </button>
         </div>
         <div class="overflow-x-auto overflow-y-auto max-h-[460px]">
@@ -350,27 +362,37 @@
           <span class="text-xs font-bold px-3 py-1 rounded-full bg-lime-100 text-brand-dark">متوقع المزرعة</span>
         </div>
 
-        <form id="farmPlanForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
-          <div class="lg:col-span-2">
-            <label for="planOpSelect" class="block text-xs font-bold text-brand-dark mb-1">العملية</label>
-            <select id="planOpSelect" required class="w-full border border-emerald-300 rounded-xl px-3 py-2 text-sm font-bold bg-brand-surface text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green"></select>
+        <form id="farmPlanForm" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+            <div class="lg:col-span-2">
+              <label for="planOpSelect" class="block text-xs font-bold text-brand-dark mb-1">العملية</label>
+              <select id="planOpSelect" required class="w-full border border-emerald-300 rounded-xl px-3 py-2 text-sm font-bold bg-brand-surface text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green"></select>
+            </div>
+            <div>
+              <label for="planFromDate" class="block text-xs font-bold text-brand-dark mb-1">من تاريخ</label>
+              <input id="planFromDate" type="date" value="2026-11-01" class="w-full border border-emerald-300 rounded-xl px-3 py-2 text-sm font-bold bg-white focus:outline-none focus:ring-2 focus:ring-brand-green" />
+            </div>
+            <div>
+              <label for="planToDate" class="block text-xs font-bold text-brand-dark mb-1">إلى تاريخ</label>
+              <input id="planToDate" type="date" value="2027-10-31" class="w-full border border-emerald-300 rounded-xl px-3 py-2 text-sm font-bold bg-white focus:outline-none focus:ring-2 focus:ring-brand-green" />
+            </div>
           </div>
-          <div>
-            <label for="planTarget" class="block text-xs font-bold text-brand-dark mb-1">إجمالي المتوقع بالمزرعة</label>
-            <input id="planTarget" type="number" min="1" required placeholder="مثال: 50000" class="w-full border border-emerald-300 rounded-xl px-3 py-2 text-sm font-bold bg-white focus:outline-none focus:ring-2 focus:ring-brand-green" />
+
+          <div class="p-3.5 rounded-xl bg-brand-surface border border-emerald-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-xs font-extrabold text-brand-dark">المتوقع لكل قطاع (إجمالي الخطة يُحسب تلقائياً من مجموع القطاعات)</p>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-green text-white text-xs font-extrabold">
+                <span>إجمالي متوقع الخطة:</span>
+                <span id="planTotalAuto">0</span>
+              </div>
+            </div>
+            <div id="planSectorsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-2.5"></div>
           </div>
-          <div>
-            <label for="planFromDate" class="block text-xs font-bold text-brand-dark mb-1">من تاريخ</label>
-            <input id="planFromDate" type="date" value="2026-11-01" class="w-full border border-emerald-300 rounded-xl px-3 py-2 text-sm font-bold bg-white focus:outline-none focus:ring-2 focus:ring-brand-green" />
-          </div>
-          <div>
-            <label for="planToDate" class="block text-xs font-bold text-brand-dark mb-1">إلى تاريخ</label>
-            <input id="planToDate" type="date" value="2027-10-31" class="w-full border border-emerald-300 rounded-xl px-3 py-2 text-sm font-bold bg-white focus:outline-none focus:ring-2 focus:ring-brand-green" />
-          </div>
-          <div class="sm:col-span-2 lg:col-span-5 flex justify-end">
+
+          <div class="flex justify-end">
             <button type="submit" class="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-bold bg-brand-dark text-white hover:opacity-95 transition">
               <i data-lucide="calendar-plus" class="w-4 h-4"></i>
-              <span>حفظ خطة المزرعة</span>
+              <span>حفظ خطة المزرعة وتارجت القطاعات</span>
             </button>
           </div>
         </form>
@@ -395,8 +417,8 @@
       <div class="bg-white rounded-2xl border border-emerald-100 shadow-sm p-4 sm:p-6">
         <div class="pb-4 border-b border-emerald-100 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold text-brand-dark">تسجيل عملية أسبوعية جديدة</h2>
-            <p class="text-xs text-gray-600">اختر الإدارة ← القطاع ← العملية ← أدخل المتوقع مرة واحدة للقطاع، ثم سجل الفعلي أسبوعياً</p>
+            <h2 class="text-base sm:text-lg font-extrabold text-brand-dark">تسجيل عملية جديدة</h2>
+            <p class="text-xs text-gray-600">اختر الإدارة ← القطاع ← العملية ← حدّد التاريخ باليوم، وسجّل الفعلي فقط (المتوقع يُحدَّد من خطة المزرعة بالأعلى)</p>
           </div>
           <span class="text-xs font-bold px-3 py-1 rounded-full bg-brand-mint text-brand-dark">حفظ تلقائي دائم</span>
         </div>
@@ -436,28 +458,30 @@
               </select>
             </div>
 
-            <!-- 5. Expected Target (Set once per Sector + Op + Cycle) -->
+            <!-- 5. Read-only Expected Target (Managed in Farm Plan) -->
             <div>
               <div class="flex items-center justify-between mb-1">
-                <label for="logExpected" class="text-xs font-bold text-brand-dark">5. المتوقع للدورة (مرة واحدة)</label>
-                <span id="expectedStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">جديد</span>
+                <label for="logExpected" class="text-xs font-bold text-brand-dark">5. متوقع القطاع (من الخطة)</label>
+                <span id="expectedStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-brand-dark">للقراءة فقط</span>
               </div>
-              <input id="logExpected" type="number" min="0" placeholder="أدخل إجمالي المتوقع لهذه الدورة..." class="w-full border border-emerald-300 rounded-xl px-3 py-2.5 text-sm font-bold bg-white text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green" />
+              <input id="logExpected" type="number" min="0" readonly placeholder="يُحدَّد من خطة المزرعة" class="w-full border border-emerald-200 rounded-xl px-3 py-2.5 text-sm font-bold bg-emerald-50 text-gray-700 cursor-not-allowed focus:outline-none" />
             </div>
 
-            <!-- 6. Week (Planned or Actual) -->
+            <!-- 6. Day-based From/To Dates (Weeks auto-calculated) -->
             <div class="sm:col-span-2">
-              <label for="logWeek" class="block text-xs font-bold text-brand-dark mb-1">6. الأسابيع — من أسبوع بداية إلى أسبوع نهاية</label>
+              <label for="logFromDate" class="block text-xs font-bold text-brand-dark mb-1">6. فترة التنفيذ باليوم (من تاريخ ← إلى تاريخ)</label>
               <div class="grid grid-cols-2 gap-2">
                 <div>
-                  <span class="block text-[10px] font-bold text-gray-500 mb-0.5">أسبوع البداية</span>
-                  <select id="logWeek" required class="w-full border border-emerald-300 rounded-xl px-3 py-2.5 text-sm font-bold bg-brand-surface text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green"></select>
+                  <span class="block text-[10px] font-bold text-gray-500 mb-0.5">تاريخ البداية</span>
+                  <input id="logFromDate" type="date" required class="w-full border border-emerald-300 rounded-xl px-3 py-2.5 text-sm font-bold bg-white text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green" />
                 </div>
                 <div>
-                  <span class="block text-[10px] font-bold text-gray-500 mb-0.5">أسبوع النهاية</span>
-                  <select id="logWeekEnd" required class="w-full border border-emerald-300 rounded-xl px-3 py-2.5 text-sm font-bold bg-brand-surface text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green"></select>
+                  <span class="block text-[10px] font-bold text-gray-500 mb-0.5">تاريخ النهاية</span>
+                  <input id="logToDate" type="date" required class="w-full border border-emerald-300 rounded-xl px-3 py-2.5 text-sm font-bold bg-white text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green" />
                 </div>
               </div>
+              <select id="logWeek" class="hidden"></select>
+              <select id="logWeekEnd" class="hidden"></select>
               <p id="logWeeksInfo" class="mt-1.5 text-[11px] font-bold text-brand-green leading-relaxed"></p>
             </div>
 
@@ -468,6 +492,10 @@
                 <span id="logLivePct" class="text-[11px] font-bold text-brand-green"></span>
               </div>
               <input id="logActual" type="number" min="0" placeholder="أدخل العدد الفعلي المنجز (أو اتركه فارغاً لحفظ خطة مسبقة فقط)..." class="w-full border border-emerald-300 rounded-xl px-3 py-2.5 text-sm font-bold bg-white text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green" />
+              <div class="mt-3">
+                <label for="logNotes" class="block text-xs font-bold text-brand-dark mb-1">ملاحظات <span class="text-gray-500 font-normal">(اختيارية — في حالة البدء قبل/بعد الموعد أو أي طارئ)</span></label>
+                <input id="logNotes" type="text" placeholder="اكتب ملاحظة اختيارية هنا..." class="w-full border border-emerald-200 rounded-xl px-3 py-2 text-xs sm:text-sm bg-white text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green" />
+              </div>
               <div id="cycleLimitWarning" class="hidden mt-2 p-3 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-xs font-bold flex items-center gap-2">
                 <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
                 <span id="cycleLimitWarningText"></span>
@@ -520,6 +548,7 @@
                 <th class="px-3 py-3 font-bold whitespace-nowrap">الفعلي بالأسبوع</th>
                 <th class="px-3 py-3 font-bold whitespace-nowrap">إجمالي الفعلي للقطاع</th>
                 <th class="px-3 py-3 font-bold whitespace-nowrap">نسبة الإنجاز %</th>
+                <th class="px-3 py-3 font-bold min-w-[140px]">ملاحظات</th>
                 <th class="px-3 py-3 font-bold whitespace-nowrap">القائم بالتسجيل</th>
                 <th class="px-3 py-3 font-bold text-center whitespace-nowrap">إجراء</th>
               </tr>
@@ -700,7 +729,12 @@
             <h3 class="text-sm sm:text-base font-extrabold text-brand-dark">إدارة المتوقع (التارجت) لكل قطاع وعملية</h3>
             <p class="text-xs text-gray-600">سطر واحد لكل قطاع وعملية: عدّل المتوقع و/أو الفعلي واضغط حفظ، أو احذف التارجت منفرداً</p>
           </div>
-          <input id="adminTargetSearch" type="text" placeholder="ابحث بالقطاع أو اسم العملية..." class="border border-emerald-200 rounded-xl px-3 py-1.5 text-xs bg-white w-56 focus:outline-none focus:ring-2 focus:ring-brand-green" />
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="adminTgtDeptFilter" class="border border-emerald-200 rounded-xl px-2.5 py-1.5 text-xs font-bold bg-white text-brand-dark"><option value="ALL">كل الإدارات</option></select>
+            <select id="adminTgtSectorFilter" class="border border-emerald-200 rounded-xl px-2.5 py-1.5 text-xs font-bold bg-white text-brand-dark"><option value="ALL">كل القطاعات</option></select>
+            <select id="adminTgtOpFilter" class="border border-emerald-200 rounded-xl px-2.5 py-1.5 text-xs font-bold bg-white text-brand-dark"><option value="ALL">كل العمليات</option></select>
+            <input id="adminTargetSearch" type="text" placeholder="ابحث بالقطاع أو العملية..." class="border border-emerald-200 rounded-xl px-3 py-1.5 text-xs bg-white w-48 focus:outline-none focus:ring-2 focus:ring-brand-green" />
+          </div>
         </div>
         <div class="overflow-x-auto max-h-72">
           <table class="w-full text-xs text-right">
@@ -1296,12 +1330,13 @@
           Object.entries(data.farmPlans).forEach(([k, pl]) => {
             if (!pl || typeof pl !== 'object') return;
             const opMatch = findOpMatch(pl.opId || k, pl.opName);
-            if (st && !opMatch) return;
-            const cleanKey = opMatch ? opMatch.id : k;
+            const cleanKey = opMatch ? opMatch.id : (pl.opId || k);
+            const numTgt = Number(String(pl.target ?? 0).replace(/,/g, '').trim()) || 0;
             normPlans[cleanKey] = {
               ...pl,
               opId: cleanKey,
               opName: opMatch ? opMatch.name : (pl.opName || k),
+              target: numTgt,
               fromDate: fmtDateOnly(pl.fromDate),
               toDate: fmtDateOnly(pl.toDate),
             };
@@ -1710,7 +1745,7 @@
       if (saved > 0) {
         expInp.value = saved;
         const locked = currentRole !== 'admin';
-        expInp.readOnly = locked;
+        expInp.readOnly = true;
         expInp.className = locked
           ? 'w-full border border-emerald-200 rounded-xl px-3 py-2.5 text-sm font-bold bg-emerald-50 text-gray-700 focus:outline-none cursor-not-allowed'
           : 'w-full border border-emerald-300 rounded-xl px-3 py-2.5 text-sm font-bold bg-white text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-green';
@@ -1995,7 +2030,7 @@
       const opAchieved = [];
 
       const activeOnly = filteredOps.filter(op => {
-        const t = filteredSectors.reduce((acc, s) => acc + getTargetFor(s, op.id), 0) || (sector === 'ALL' ? Number(state.farmPlans[op.id]?.target || 0) : 0);
+        const t = filteredSectors.reduce((acc, s) => acc + getTargetFor(s, op.id), 0) || (sector === 'ALL' ? (Number(String(state.farmPlans[op.id]?.target ?? 0).replace(/,/g, '')) || 0) : 0);
         const a = getActualFor(filteredSectors, op.id, null);
         return t > 0 || a > 0;
       });
@@ -2008,7 +2043,8 @@
       }
       shownDashOps.forEach((op, idx) => {
         const secTgt = filteredSectors.reduce((acc, s) => acc + getTargetFor(s, op.id), 0);
-        const target = (sector === 'ALL' && state.farmPlans[op.id]?.target) ? Number(state.farmPlans[op.id].target) : secTgt;
+        const fpNum = Number(String(state.farmPlans[op.id]?.target ?? 0).replace(/,/g, '')) || 0;
+        const target = secTgt > 0 ? secTgt : (sector === 'ALL' ? fpNum : 0);
         const achieved = getActualFor(filteredSectors, op.id, null);
         const workedWks = getWorkedWeeksFor(filteredSectors, op.id);
         workedWks.forEach(w => allWorkedWeeksSet.add(w));
@@ -2157,7 +2193,17 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          layout: { padding: { top: 24 } },
+          onHover: (evt, els) => { if (evt.native?.target) evt.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+          onClick: (evt, els) => {
+            if (!els.length) return;
+            const opClicked = shownDashOps[els[0].index];
+            if (!opClicked) return;
+            const sel = document.getElementById('opFilter');
+            sel.value = sel.value === opClicked.id ? 'ALL' : opClicked.id;
+            renderDashboard();
+            renderLogsAndMatrix();
+          },
+          layout: { padding: { top: 28 } },
           plugins: { legend: { display: false } },
           scales: {
             x: { ticks: { font: { family: 'Cairo', size: 11, weight: 'bold' } } },
@@ -2221,17 +2267,18 @@
         }
       });
 
-      // 3. Sectors Chart (Total Expected & Completion % per sector)
-      const secLabels = SECTORS.map(s => `قطاع ${s}`);
-      const secStats = SECTORS.map(s => getSectorStats(s, filteredOps, null));
+      // 3. Sectors Chart (Total Expected & Completion % per sector — respects sector filter!)
+      const chartSectors = filteredSectors;
+      const secLabels = chartSectors.map(s => `قطاع ${s}`);
+      const secStats = chartSectors.map(s => getSectorStats(s, filteredOps, null));
       const secExpectedData = secStats.map(x => x.exp);
       const secPctData = secStats.map(x => x.exp > 0 ? Number(((x.act / x.exp) * 100).toFixed(1)) : 0);
       const secDetails = secStats.map(x => x.items.map(it => `${it.op.name}: ${fmtN(it.actual)} / ${fmtN(it.target)}`));
       const secBadge = document.getElementById('sectorsCountBadge');
-      if (secBadge) secBadge.textContent = `${SECTORS.length} قطاعاً`;
+      if (secBadge) secBadge.textContent = chartSectors.length === 1 ? `قطاع ${chartSectors[0]}` : `${chartSectors.length} قطاعاً`;
 
       const secInner = document.getElementById('sectorsChartInner');
-      secInner.style.width = `${Math.max(100, SECTORS.length * 72)}px`;
+      secInner.style.width = `${Math.max(100, chartSectors.length * 72)}px`;
       const secCtx = document.getElementById('sectorsChart').getContext('2d');
       if (sectorsChartInst) sectorsChartInst.destroy();
       sectorsChartInst = new Chart(secCtx, {
@@ -2263,6 +2310,16 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          onHover: (evt, els) => { if (evt.native?.target) evt.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+          onClick: (evt, els) => {
+            if (!els.length) return;
+            const secClicked = chartSectors[els[0].index];
+            if (!secClicked) return;
+            const sel = document.getElementById('sectorFilter');
+            sel.value = sel.value === secClicked ? 'ALL' : secClicked;
+            renderDashboard();
+            renderLogsAndMatrix();
+          },
           layout: { padding: { top: 34, left: 6, right: 6 } },
           plugins: { legend: { display: false }, tooltip: { callbacks: { afterBody: (items) => { const i = items[0] ? items[0].dataIndex : -1; return i >= 0 && secDetails[i].length ? ['', 'العمليات المسجّلة للقطاع:', ...secDetails[i]] : ['لا توجد عمليات مسجّلة']; } } } },
           scales: {
@@ -2301,7 +2358,7 @@
       document.getElementById('logsCountBadge').textContent = `${filteredLogs.length} سجل`;
       const tbody = document.getElementById('logsTableBody');
       if (!filteredLogs.length) {
-        tbody.innerHTML = '<tr><td colspan="11" class="px-4 py-8 text-center text-gray-500">لا توجد تسجيلات بعد — استخدم النموذج بالأعلى أو استورد ملف إكسل</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="13" class="px-4 py-8 text-center text-gray-500">لا توجد تسجيلات بعد — استخدم النموذج بالأعلى أو استورد ملف إكسل</td></tr>';
       } else {
         tbody.innerHTML = filteredLogs.map((l, idx) => {
           const w = WEEK_MAP[l.weekId] || { label: l.weekId, from: '', to: '' };
@@ -2322,6 +2379,7 @@
               <td class="px-3 py-2 font-bold text-brand-green">${Number(l.actual).toLocaleString('en-US')}</td>
               <td class="px-3 py-2 font-semibold text-gray-700">${totalAct.toLocaleString('en-US')}</td>
               <td class="px-3 py-2 font-bold text-brand-dark">${pct.toFixed(1)}%</td>
+              <td class="px-3 py-2 text-xs text-gray-600">${l.notes ? `<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-900 font-semibold">${l.notes}</span>` : '—'}</td>
               <td class="px-3 py-2 whitespace-nowrap text-xs">${l.recorderName || 'غير محدد'} <span class="text-gray-500">(${l.recorderCode || '-'})</span></td>
               <td class="px-3 py-2 text-center">
                 ${currentRole === 'admin'
@@ -2429,7 +2487,11 @@
       document.getElementById('sectorFilter').value = 'ALL';
       document.getElementById('opFilter').value = 'ALL';
       document.getElementById('weekFilter').value = 'ALL';
+      const mf = document.getElementById('monthFilter'); if (mf) mf.value = 'ALL';
+      const swf = document.getElementById('subWeekFilter'); if (swf) swf.value = 'ALL';
+      const df = document.getElementById('dayFilterInput'); if (df) df.value = '';
       document.getElementById('matrixSearch').value = '';
+      if (typeof syncMonthDayFilterUI === 'function') syncMonthDayFilterUI();
       renderAll();
       showToast('تمت إعادة ضبط الفلاتر لعرض جميع الإجماليات');
     }
@@ -2498,6 +2560,7 @@
           recorderName: empName,
           timingStatus: timingStatus || 'on_time',
           plannedWindow: plannedWindow || '',
+          notes: (document.getElementById('logNotes')?.value || '').trim(),
           createdAt: new Date().toISOString(),
         });
       });
@@ -2512,6 +2575,7 @@
         }
       });
       document.getElementById('logActual').value = '';
+      if (document.getElementById('logNotes')) document.getElementById('logNotes').value = '';
       syncExpectedInput();
       renderAll();
       updateWeeksInfo();
@@ -3097,6 +3161,16 @@
         Object.keys(state.sectorTargets).forEach(sec => Object.keys(state.sectorTargets[sec] || {}).forEach(k => addRow(sec, canonTargetKey(k) || k)));
         state.logs.forEach(l => { if (l.sector && l.opId) addRow(l.sector, targetKey(l.opId, l.cycle)); });
         let list = [...rowsMap.values()].sort((x, y) => sortSectors(x.sec, y.sec) || x.op.name.localeCompare(y.op.name, 'ar') || String(x.cycle).localeCompare(String(y.cycle)));
+        const tdSel = document.getElementById('adminTgtDeptFilter');
+        const tsSel = document.getElementById('adminTgtSectorFilter');
+        const toSel = document.getElementById('adminTgtOpFilter');
+        if (tdSel && tdSel.options.length <= 1) tdSel.innerHTML = '<option value="ALL">كل الإدارات</option>' + getAllDepts().map(d => `<option value="${d}">${d}</option>`).join('');
+        if (tsSel && tsSel.options.length !== SECTORS.length + 1) tsSel.innerHTML = '<option value="ALL">كل القطاعات</option>' + SECTORS.map(s => `<option value="${s}">قطاع ${s}</option>`).join('');
+        if (toSel && toSel.options.length !== state.ops.length + 1) toSel.innerHTML = '<option value="ALL">كل العمليات</option>' + state.ops.map(o => `<option value="${o.id}">${o.name}</option>`).join('');
+        const fTd = tdSel?.value || 'ALL', fTs = tsSel?.value || 'ALL', fTo = toSel?.value || 'ALL';
+        if (fTd !== 'ALL') list = list.filter(r => r.op.dept === fTd);
+        if (fTs !== 'ALL') list = list.filter(r => r.sec === fTs);
+        if (fTo !== 'ALL') list = list.filter(r => r.op.id === fTo);
         if (q) list = list.filter(r => `${r.sec} ${r.op.name} ${r.op.dept}`.toLowerCase().includes(q));
         const cyc = (r) => ((state.cycleEnabledOps || []).includes(r.op.id) || r.cycle !== '1') ? ` (${cycleLabel(r.cycle)})` : '';
         const inp = 'w-24 border border-emerald-300 rounded-lg px-2 py-1 text-right font-bold';
@@ -3131,21 +3205,59 @@
               if (!state.sectorTargets[r.sec]) state.sectorTargets[r.sec] = {};
               state.sectorTargets[r.sec][r.ck] = tv;
               cloudPost({ action: 'upsertTarget', sector: r.sec, opId: r.ck, rawOpId: r.op.id, cycle: r.cycle, opName: r.op.name, unit: r.op.unit || '', target: tv });
+              if (state.farmPlans[r.op.id]) {
+                const newFarmSum = SECTORS.reduce((acc, sc) => acc + getTargetFor(sc, r.op.id), 0);
+                state.farmPlans[r.op.id].target = newFarmSum;
+                cloudPost({ action: 'upsertPlan', plan: state.farmPlans[r.op.id] });
+              }
               msgs.push('المتوقع');
             }
+            if (av > tv && tv > 0) {
+              if (!confirm(`الفعلي (${av.toLocaleString('en-US')}) أكبر من المتوقع للقطاع (${tv.toLocaleString('en-US')}). هل تريد المتابعة؟`)) return;
+            }
             if (av !== r.actual) {
-              // the admin sets the TOTAL actual: the difference is stored as one adjustment entry
-              const mine = state.logs.filter(l => l.sector === r.sec && l.opId === r.op.id && String(l.cycle || '1') === String(r.cycle));
-              const lastWk = mine.map(l => l.weekId).filter(w => WEEK_MAP[w]).sort((a, b) => WEEK_MAP[b].idx - WEEK_MAP[a].idx)[0];
-              const adj = {
-                id: 'log_' + Date.now() + '_adj_' + Math.random().toString(36).slice(2, 6),
-                weekId: lastWk || getCurrentWeekId(), dept: r.op.dept, sector: r.sec, cycle: r.cycle,
-                opId: r.op.id, opName: r.op.name, unit: r.op.unit || '', actual: av - r.actual,
-                recorderCode: 'ADMIN', recorderName: 'تعديل الأدمن', timingStatus: 'on_time', plannedWindow: '',
-                createdAt: new Date().toISOString(),
-              };
-              state.logs.push(adj);
-              cloudPost({ action: 'addLog', log: adj, sectorTarget: null });
+              // Adjust existing rows cleanly — NEVER create negative adjustment log rows!
+              const mine = state.logs
+                .filter(l => l.sector === r.sec && l.opId === r.op.id && String(l.cycle || '1') === String(r.cycle))
+                .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+              let diff = av - r.actual;
+              if (diff > 0) {
+                if (mine.length) {
+                  mine[0].actual = (Number(mine[0].actual) || 0) + diff;
+                  cloudPost({ action: 'updateLog', log: mine[0] });
+                } else {
+                  const newRow = {
+                    id: 'log_' + Date.now() + '_adm_' + Math.random().toString(36).slice(2, 6),
+                    weekId: getCurrentWeekId(), dept: r.op.dept, sector: r.sec, cycle: r.cycle,
+                    opId: r.op.id, opName: r.op.name, unit: r.op.unit || '', actual: diff,
+                    recorderCode: 'ADMIN', recorderName: 'تعديل الأدمن', timingStatus: 'on_time', plannedWindow: '',
+                    createdAt: new Date().toISOString(),
+                  };
+                  state.logs.push(newRow);
+                  cloudPost({ action: 'addLog', log: newRow, sectorTarget: null });
+                }
+              } else {
+                // diff < 0: reduce or remove latest rows cleanly instead of adding negative rows
+                let toReduce = Math.abs(diff);
+                for (const row of mine) {
+                  if (toReduce <= 0) break;
+                  const curVal = Number(row.actual) || 0;
+                  if (curVal <= 0) {
+                    state.logs = state.logs.filter(x => x.id !== row.id);
+                    cloudPost({ action: 'deleteLog', id: row.id });
+                    continue;
+                  }
+                  if (curVal <= toReduce) {
+                    toReduce -= curVal;
+                    state.logs = state.logs.filter(x => x.id !== row.id);
+                    cloudPost({ action: 'deleteLog', id: row.id });
+                  } else {
+                    row.actual = curVal - toReduce;
+                    toReduce = 0;
+                    cloudPost({ action: 'updateLog', log: row });
+                  }
+                }
+              }
               msgs.push('الفعلي');
             }
             if (!msgs.length) { showToast('لا يوجد تغيير للحفظ'); return; }
@@ -3514,6 +3626,35 @@
 
 
     // ── Farm-Level Seasonal Plans ──
+    function renderPlanSectorsGrid() {
+      const grid = document.getElementById('planSectorsGrid');
+      const totalEl = document.getElementById('planTotalAuto');
+      const opId = document.getElementById('planOpSelect')?.value || '';
+      if (!grid) return;
+      const isAdmin = currentRole === 'admin';
+      grid.innerHTML = SECTORS.map(sec => {
+        const cur = opId ? getTargetForCycle(sec, opId, '1') : 0;
+        const locked = cur > 0 && !isAdmin;
+        return `
+          <div class="rounded-xl border p-2 ${locked ? 'bg-emerald-50/70 border-emerald-300' : 'bg-white border-emerald-200'}">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <label class="block text-[11px] font-bold text-brand-dark">قطاع ${sec}</label>
+              ${locked ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-200 text-brand-dark">محفوظ 🔒</span>' : ''}
+            </div>
+            <input type="number" min="0" data-plan-sec="${sec}" data-locked="${locked ? '1' : '0'}" value="${cur > 0 ? cur : ''}" placeholder="${locked ? '' : '0'}" ${locked ? 'readonly tabindex="-1"' : ''} class="w-full border rounded-lg px-2 py-1 text-xs font-extrabold text-right ${locked ? 'bg-emerald-100/70 border-emerald-300 text-gray-700 cursor-not-allowed pointer-events-none select-none' : 'bg-white border-emerald-200 text-brand-dark focus:outline-none focus:ring-1 focus:ring-brand-green'}" />
+          </div>
+        `;
+      }).join('');
+      const recalc = () => {
+        let sum = 0;
+        grid.querySelectorAll('input[data-plan-sec]').forEach(inp => { sum += Math.max(0, Number(inp.value) || 0); });
+        if (totalEl) totalEl.textContent = sum.toLocaleString('en-US');
+      };
+      grid.querySelectorAll('input[data-plan-sec]').forEach(inp => inp.addEventListener('input', recalc));
+      recalc();
+    }
+    document.getElementById('planOpSelect')?.addEventListener('change', renderPlanSectorsGrid);
+
     function populatePlanSelect() {
       const sel = document.getElementById('planOpSelect');
       if (!sel) return;
@@ -3539,6 +3680,7 @@
 
     function renderFarmPlans() {
       populatePlanSelect();
+      if (typeof renderPlanSectorsGrid === 'function') renderPlanSectorsGrid();
       const wrap = document.getElementById('farmPlansListWrap');
       const body = document.getElementById('farmPlansBody');
       if (!wrap || !body) return;
@@ -3551,7 +3693,7 @@
       body.innerHTML = list.map(p => `
         <tr class="hover:bg-brand-mint/30">
           <td class="px-3 py-2 font-bold text-brand-dark">${p.opName || p.opId}</td>
-          <td class="px-3 py-2 font-extrabold text-brand-green">${Number(p.target).toLocaleString('en-US')}</td>
+          <td class="px-3 py-2 font-extrabold text-brand-green">${(Number(String(p.target ?? 0).replace(/,/g, '')) || 0).toLocaleString('en-US')}</td>
           <td class="px-3 py-2 text-gray-600 font-semibold whitespace-nowrap" dir="ltr">${fmtDateOnly(p.fromDate) || '—'}</td>
           <td class="px-3 py-2 text-gray-600 font-semibold whitespace-nowrap" dir="ltr">${fmtDateOnly(p.toDate) || '—'}</td>
           <td class="px-3 py-2 text-center">
@@ -3569,10 +3711,10 @@
           const p = state.farmPlans[btn.dataset.editPlan];
           if (!p) return;
           document.getElementById('planOpSelect').value = p.opId;
-          document.getElementById('planTarget').value = Number(p.target) || '';
+          if (typeof renderPlanSectorsGrid === 'function') renderPlanSectorsGrid();
           if (p.fromDate) document.getElementById('planFromDate').value = fmtDateOnly(p.fromDate);
           if (p.toDate) document.getElementById('planToDate').value = fmtDateOnly(p.toDate);
-          document.getElementById('planTarget').focus();
+          document.getElementById('planSectorsGrid')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
           showToast('تم تحميل الخطة للتعديل — عدّل القيمة واضغط حفظ خطة المزرعة');
         });
       });
@@ -3595,19 +3737,54 @@
       e.preventDefault();
       const opId = document.getElementById('planOpSelect').value;
       const opObj = state.ops.find(o => o.id === opId);
-      const target = Math.max(1, Number(document.getElementById('planTarget').value) || 0);
       const fromDate = document.getElementById('planFromDate').value || '2026-11-01';
       const toDate = document.getElementById('planToDate').value || '2027-10-31';
-      if (!opObj || target <= 0) return;
-      if (currentRole !== 'admin' && state.farmPlans[opId]) { showToast('خطة هذه العملية مسجّلة بالفعل — التعديل أو الحذف للأدمن فقط'); return; }
-      const plan = { opId, opName: opObj.name, target, fromDate, toDate };
+      if (!opObj) return;
+      const isAdmin = currentRole === 'admin';
+      const secInputs = [...document.querySelectorAll('#planSectorsGrid input[data-plan-sec]')];
+      let totalTarget = 0;
+      let newSavedCount = 0;
+      const k = targetKey(opId, '1');
+      const targetJobs = [];
+      secInputs.forEach(inp => {
+        const sec = inp.dataset.planSec;
+        const already = getTargetForCycle(sec, opId, '1');
+        const val = Math.max(0, Number(inp.value) || 0);
+        if (!isAdmin && already > 0) {
+          // Keep previously saved sector target strictly locked for regular users
+          totalTarget += already;
+          return;
+        }
+        totalTarget += val;
+        if (val > 0 && val !== already) {
+          if (!state.sectorTargets[sec]) state.sectorTargets[sec] = {};
+          state.sectorTargets[sec][k] = val;
+          targetJobs.push({ action: 'upsertTarget', sector: sec, opId: k, rawOpId: opId, cycle: '1', opName: opObj.name, unit: opObj.unit || '', target: val });
+          newSavedCount++;
+        } else if (val === 0 && already > 0 && isAdmin) {
+          if (state.sectorTargets[sec]) {
+            delete state.sectorTargets[sec][k];
+            if (!Object.keys(state.sectorTargets[sec]).length) delete state.sectorTargets[sec];
+          }
+          targetJobs.push({ action: 'deleteTarget', sector: sec, opId: k, rawOpId: opId, cycle: '1', opName: opObj.name });
+          newSavedCount++;
+        }
+      });
+      if (totalTarget <= 0) { showToast('أدخل متوقع لقطاع واحد على الأقل'); return; }
+      if (!isAdmin && state.farmPlans[opId] && newSavedCount === 0) {
+        showToast('كل القطاعات المدخلة محفوظة مسبقاً — التعديل للأدمن فقط');
+        return;
+      }
+      const plan = { opId, opName: opObj.name, target: totalTarget, fromDate, toDate };
       state.farmPlans[opId] = plan;
       saveState();
-      cloudPost({ action: 'upsertPlan', plan });
-      document.getElementById('planTarget').value = '';
+      runJob(async () => {
+        await cloudPost({ action: 'upsertPlan', plan });
+        for (const j of targetJobs) await cloudPost(j);
+      });
       renderFarmPlans();
-      renderDashboard();
-      showToast(`تم حفظ خطة المزرعة: ${opObj.name}`);
+      renderAll();
+      showToast(`تم حفظ خطة ${opObj.name} بإجمالي متوقع ${totalTarget.toLocaleString('en-US')} مطابق للقطاعات`);
     });
 
 
@@ -3731,10 +3908,144 @@
       showToast(`تم حذف العملية: ${opObj.name}`);
     });
 
+
+    const SEASON_MONTHS = [
+      { key: '2026-11', label: 'نوفمبر 2026' },
+      { key: '2026-12', label: 'ديسمبر 2026' },
+      { key: '2027-01', label: 'يناير 2027' },
+      { key: '2027-02', label: 'فبراير 2027' },
+      { key: '2027-03', label: 'مارس 2027' },
+      { key: '2027-04', label: 'أبريل 2027' },
+      { key: '2027-05', label: 'مايو 2027' },
+      { key: '2027-06', label: 'يونيو 2027' },
+      { key: '2027-07', label: 'يوليو 2027' },
+      { key: '2027-08', label: 'أغسطس 2027' },
+      { key: '2027-09', label: 'سبتمبر 2027' },
+      { key: '2027-10', label: 'أكتوبر 2027' },
+    ];
+    function weekForDate(dateStr) {
+      if (!dateStr) return null;
+      return WEEKS.find(w => dateStr >= w.from && dateStr <= w.to) || null;
+    }
+    function syncMonthDayFilterUI() {
+      const mSel = document.getElementById('monthFilter');
+      if (!mSel) return;
+      if (mSel.options.length <= 1) {
+        mSel.innerHTML = '<option value="ALL">جميع الشهور</option>' + SEASON_MONTHS.map(m => `<option value="${m.key}">${m.label}</option>`).join('');
+      }
+      const mVal = mSel.value || 'ALL';
+      const bar = document.getElementById('monthDayFilterBar');
+      const swSel = document.getElementById('subWeekFilter');
+      const dayInp = document.getElementById('dayFilterInput');
+      const badge = document.getElementById('calcWeekBadge');
+      const clrBtn = document.getElementById('btnClearDayFilter');
+      if (!bar) return;
+      if (mVal === 'ALL' && !dayInp?.value) {
+        bar.classList.add('hidden');
+        document.getElementById('weekFilter').value = 'ALL';
+        return;
+      }
+      bar.classList.remove('hidden');
+      if (mVal !== 'ALL') {
+        const mWks = WEEKS.filter(w => w.from.startsWith(mVal) || w.to.startsWith(mVal));
+        const prevSw = swSel.value || 'ALL';
+        swSel.innerHTML = '<option value="ALL">كل أسابيع الشهر</option>' + mWks.map(w => `<option value="${w.id}">${w.label} (${w.from} ← ${w.to})</option>`).join('');
+        swSel.value = mWks.some(w => w.id === prevSw) ? prevSw : 'ALL';
+        if (dayInp && dayInp.value && !dayInp.value.startsWith(mVal)) dayInp.value = '';
+      }
+      let targetWk = null;
+      if (dayInp && dayInp.value) {
+        targetWk = weekForDate(dayInp.value);
+        if (clrBtn) clrBtn.classList.remove('hidden');
+      } else {
+        if (clrBtn) clrBtn.classList.add('hidden');
+        if (swSel.value && swSel.value !== 'ALL') targetWk = WEEK_MAP[swSel.value];
+        else if (mVal !== 'ALL') {
+          const mWks = WEEKS.filter(w => w.from.startsWith(mVal) || w.to.startsWith(mVal));
+          if (mWks.length) targetWk = mWks[mWks.length - 1];
+        }
+      }
+      document.getElementById('weekFilter').value = targetWk ? targetWk.id : 'ALL';
+      if (badge) {
+        if (targetWk) {
+          badge.classList.remove('hidden');
+          badge.textContent = dayInp?.value
+            ? `اليوم (${dayInp.value}) يقع في: ${targetWk.label} (${targetWk.from} ← ${targetWk.to})`
+            : `المدى المحدد: حتى ${targetWk.label}`;
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+    }
+    document.getElementById('monthFilter')?.addEventListener('change', () => {
+      document.getElementById('dayFilterInput').value = '';
+      document.getElementById('subWeekFilter').value = 'ALL';
+      syncMonthDayFilterUI();
+      renderDashboard(); renderLogsAndMatrix(); if (typeof renderAlertsPage === 'function') renderAlertsPage();
+    });
+    document.getElementById('subWeekFilter')?.addEventListener('change', () => {
+      document.getElementById('dayFilterInput').value = '';
+      syncMonthDayFilterUI();
+      renderDashboard(); renderLogsAndMatrix(); if (typeof renderAlertsPage === 'function') renderAlertsPage();
+    });
+    document.getElementById('dayFilterInput')?.addEventListener('change', () => {
+      const w = weekForDate(document.getElementById('dayFilterInput').value);
+      if (w) {
+        const mKey = w.from.slice(0, 7);
+        const mSel = document.getElementById('monthFilter');
+        if ([...mSel.options].some(o => o.value === mKey)) mSel.value = mKey;
+        document.getElementById('subWeekFilter').value = w.id;
+      }
+      syncMonthDayFilterUI();
+      renderDashboard(); renderLogsAndMatrix(); if (typeof renderAlertsPage === 'function') renderAlertsPage();
+    });
+    document.getElementById('btnClearDayFilter')?.addEventListener('click', () => {
+      document.getElementById('dayFilterInput').value = '';
+      document.getElementById('subWeekFilter').value = 'ALL';
+      syncMonthDayFilterUI();
+      renderDashboard(); renderLogsAndMatrix(); if (typeof renderAlertsPage === 'function') renderAlertsPage();
+    });
+
+
+    function syncEntryDatesToWeeks() {
+      const fEl = document.getElementById('logFromDate');
+      const tEl = document.getElementById('logToDate');
+      const wkS = document.getElementById('logWeek');
+      const wkE = document.getElementById('logWeekEnd');
+      const info = document.getElementById('logWeeksInfo');
+      if (!fEl || !tEl || !wkS || !wkE) return;
+      if (!fEl.value) {
+        const cur = WEEK_MAP[getCurrentWeekId()] || WEEKS[0];
+        fEl.value = cur.from;
+        if (!tEl.value) tEl.value = cur.from;
+      }
+      if (!tEl.value || tEl.value < fEl.value) tEl.value = fEl.value;
+      const wStart = weekForDate(fEl.value) || WEEKS[0];
+      const wEnd = weekForDate(tEl.value) || wStart;
+      wkS.value = wStart.id;
+      wkE.value = wEnd.id;
+      const d1 = new Date(fEl.value + 'T00:00:00Z');
+      const d2 = new Date(tEl.value + 'T00:00:00Z');
+      const days = Math.max(1, Math.round((d2 - d1) / 86400000) + 1);
+      const r = getSelectedWeekRange();
+      if (info) {
+        info.textContent = `عدد الأيام: ${days} • ${wStart.label}${r.length > 1 ? ' ← ' + wEnd.label + ' (' + r.length + ' أسابيع)' : ''} (${fEl.value}${tEl.value !== fEl.value ? ' → ' + tEl.value : ''})`;
+      }
+    }
+    document.getElementById('logFromDate')?.addEventListener('change', syncEntryDatesToWeeks);
+    document.getElementById('logToDate')?.addEventListener('change', syncEntryDatesToWeeks);
+
+
+    document.getElementById('adminTgtDeptFilter')?.addEventListener('change', renderAdminPanel);
+    document.getElementById('adminTgtSectorFilter')?.addEventListener('change', renderAdminPanel);
+    document.getElementById('adminTgtOpFilter')?.addEventListener('change', renderAdminPanel);
+
     // ── Init ──
     loadState();
     if (!state.cleanupV1) { cleanupLegacyDepts(); saveState(); }
     normalizeAllTargets();
+    if (typeof syncMonthDayFilterUI === 'function') syncMonthDayFilterUI();
+    if (typeof syncEntryDatesToWeeks === 'function') syncEntryDatesToWeeks();
     renderAll();
     applyRoleUI();
     pullFromCloud(true);
