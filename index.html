@@ -225,7 +225,7 @@
             </div>
           </div>
           <div id="opsChartScroll" class="chart-scroll pb-2">
-            <div id="opsChartInner" class="relative h-72 min-w-full">
+            <div id="opsChartInner" class="relative h-80 min-w-full">
               <canvas id="opsChart"></canvas>
             </div>
           </div>
@@ -579,43 +579,43 @@
         </div>
       </div>
 
-      <!-- Alert Summary Counters -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 flex items-center justify-between">
+      <!-- Alert Summary Counters (Clickable Filters) -->
+      <div id="alertFilterCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <button type="button" data-alert-filter="done" class="alert-filter-card text-right bg-rose-50 border border-rose-200 rounded-2xl p-4 flex items-center justify-between cursor-pointer transition hover:shadow-md hover:-translate-y-0.5">
           <div>
             <p class="text-xs font-bold text-rose-700">مكتملة (100%)</p>
             <p id="alertCountDone" class="text-2xl font-extrabold text-rose-800 mt-1">0</p>
           </div>
-          <i data-lucide="alert-octagon" class="w-7 h-7 text-rose-500"></i>
-        </div>
-        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center justify-between">
+          <i data-lucide="alert-octagon" class="w-7 h-7 text-rose-500 shrink-0"></i>
+        </button>
+        <button type="button" data-alert-filter="upcoming" class="alert-filter-card text-right bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center justify-between cursor-pointer transition hover:shadow-md hover:-translate-y-0.5">
           <div>
             <p class="text-xs font-bold text-amber-800">لم تبدأ / مجدولة</p>
             <p id="alertCountUpcoming" class="text-2xl font-extrabold text-amber-900 mt-1">0</p>
           </div>
-          <i data-lucide="calendar-clock" class="w-7 h-7 text-amber-600"></i>
-        </div>
-        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 flex items-center justify-between">
+          <i data-lucide="calendar-clock" class="w-7 h-7 text-amber-600 shrink-0"></i>
+        </button>
+        <button type="button" data-alert-filter="active" class="alert-filter-card text-right bg-sky-50 border border-sky-200 rounded-2xl p-4 flex items-center justify-between cursor-pointer transition hover:shadow-md hover:-translate-y-0.5">
           <div>
             <p class="text-xs font-bold text-sky-800">جاري التنفيذ حالياً</p>
             <p id="alertCountActive" class="text-2xl font-extrabold text-sky-900 mt-1">0</p>
           </div>
-          <i data-lucide="activity" class="w-7 h-7 text-sky-600"></i>
-        </div>
-        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex items-center justify-between">
+          <i data-lucide="activity" class="w-7 h-7 text-sky-600 shrink-0"></i>
+        </button>
+        <button type="button" data-alert-filter="near" class="alert-filter-card text-right bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex items-center justify-between cursor-pointer transition hover:shadow-md hover:-translate-y-0.5">
           <div>
             <p class="text-xs font-bold text-emerald-800">قاربت على الانتهاء (≥85%)</p>
             <p id="alertCountNear" class="text-2xl font-extrabold text-brand-dark mt-1">0</p>
           </div>
-          <i data-lucide="trending-up" class="w-7 h-7 text-brand-green"></i>
-        </div>
-        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 flex items-center justify-between">
+          <i data-lucide="trending-up" class="w-7 h-7 text-brand-green shrink-0"></i>
+        </button>
+        <button type="button" data-alert-filter="timing" class="alert-filter-card text-right bg-indigo-50 border border-indigo-200 rounded-2xl p-4 flex items-center justify-between cursor-pointer transition hover:shadow-md hover:-translate-y-0.5">
           <div>
             <p class="text-xs font-bold text-indigo-800">تسجيل خارج الموعد (محتسب كإنجاز)</p>
             <p id="alertCountTiming" class="text-2xl font-extrabold text-indigo-900 mt-1">0</p>
           </div>
-          <i data-lucide="calendar-check" class="w-7 h-7 text-indigo-500"></i>
-        </div>
+          <i data-lucide="calendar-check" class="w-7 h-7 text-indigo-500 shrink-0"></i>
+        </button>
       </div>
 
       <div id="alertsListContainer" class="space-y-3"></div>
@@ -1845,14 +1845,29 @@
             const txt = isPct ? `${Number(raw).toFixed(1)}%` : Number(raw).toLocaleString('en-US');
 
             if (isTargetBar) {
-              // White bold label INSIDE the dark green bar
+              // White bold label INSIDE the dark green bar (auto-fit font width!)
               const barBottom = el.base !== undefined ? el.base : chart.chartArea.bottom;
               const barHeight = Math.abs(barBottom - el.y);
-              if (barHeight >= 22) {
-                ctx.fillStyle = '#FFFFFF';
-                ctx.textBaseline = 'middle';
-                const midY = el.y + Math.min(barHeight / 2, barHeight - 12);
-                ctx.fillText(txt, el.x, midY);
+              const barWidth = el.width || 30;
+              if (barHeight >= 22 && barWidth >= 24) {
+                let fs = 11;
+                ctx.font = `bold ${fs}px Cairo, Inter, sans-serif`;
+                while (fs > 8.5 && ctx.measureText(txt).width > barWidth - 4) {
+                  fs -= 0.5;
+                  ctx.font = `bold ${fs}px Cairo, Inter, sans-serif`;
+                }
+                if (ctx.measureText(txt).width <= barWidth + 2) {
+                  ctx.fillStyle = '#FFFFFF';
+                  ctx.textBaseline = 'middle';
+                  const midY = el.y + Math.min(barHeight / 2, barHeight - 12);
+                  ctx.fillText(txt, el.x, midY);
+                } else {
+                  ctx.font = 'bold 10.5px Cairo, Inter, sans-serif';
+                  ctx.fillStyle = '#005A26';
+                  ctx.textBaseline = 'bottom';
+                  ctx.fillText(txt, el.x, el.y - 5);
+                }
+                ctx.font = 'bold 11px Cairo, Inter, sans-serif';
               } else {
                 ctx.fillStyle = '#005A26';
                 ctx.textBaseline = 'bottom';
@@ -2082,6 +2097,22 @@
         if (tag) partsWks.push(`<div class="mt-0.5">${tag}</div>`);
         const wksLabel = partsWks.length ? partsWks.join('') : '—';
 
+        // Build hover tooltip details (start & end dates for planned & actual)
+        const tipLines = [];
+        const fpObj = state.farmPlans[op.id];
+        if (fpObj && fpObj.fromDate && fpObj.toDate) {
+          tipLines.push(`<div class="font-extrabold text-amber-300">المخطط:</div><div>من <span dir="ltr">${fmtDateOnly(fpObj.fromDate)}</span> إلى <span dir="ltr">${fmtDateOnly(fpObj.toDate)}</span></div>`);
+        } else if (plannedWks.length) {
+          const pwObjs = plannedWks.map(id => WEEK_MAP[id]).filter(Boolean).sort((a, b) => a.idx - b.idx);
+          if (pwObjs.length) tipLines.push(`<div class="font-extrabold text-amber-300">المخطط:</div><div>من <span dir="ltr">${pwObjs[0].from}</span> إلى <span dir="ltr">${pwObjs[pwObjs.length - 1].to}</span></div>`);
+        }
+        if (workedInScope.length) {
+          const wwObjs = workedInScope.map(id => WEEK_MAP[id]).filter(Boolean).sort((a, b) => a.idx - b.idx);
+          if (wwObjs.length) tipLines.push(`<div class="font-extrabold text-lime-300 mt-1">الفعلي:</div><div>من <span dir="ltr">${wwObjs[0].from}</span> إلى <span dir="ltr">${wwObjs[wwObjs.length - 1].to}</span></div>`);
+        }
+        const tipTitle = `<div class="font-extrabold text-white border-b border-white/15 pb-1 mb-1">${op.name}</div>`;
+        const tipHtmlAttr = tipLines.length ? ` data-wk-tip="${encodeURIComponent(tipTitle + tipLines.join(''))}"` : '';
+
         const tr = document.createElement('tr');
         tr.className = idx % 2 === 1 ? 'bg-brand-mint/35 hover:bg-brand-mint/70 transition' : 'bg-white hover:bg-brand-mint/35 transition';
         tr.innerHTML = `
@@ -2100,7 +2131,7 @@
           </td>
           <td class="px-3 sm:px-4 py-3 font-semibold text-red-600">${remaining.toLocaleString('en-US')}</td>
           <td class="px-3 sm:px-4 py-3">${remBar(pctRem)}</td>
-          <td class="px-3 sm:px-4 py-3 text-xs text-gray-600">${wksLabel}</td>
+          <td class="px-3 sm:px-4 py-3 text-xs text-gray-600 ${tipHtmlAttr ? 'cursor-help' : ''}"${tipHtmlAttr}>${wksLabel}</td>
           <td class="px-3 sm:px-4 py-3 text-center">${badge}</td>
         `;
         tbody.appendChild(tr);
@@ -2176,18 +2207,41 @@
         secWeeksCard.classList.add('hidden');
       }
 
-      // 1. Operations Chart (Scrollable with mouse wheel)
+      // 1. Operations Chart (Clean horizontal 2-line labels, fixed readable width per op, full name in tooltip)
+      const wrapOpLabel = (fullName) => {
+        const clean = String(fullName || '').replace(/\([^)]*\)/g, '').replace(/\.{2,}/g, '').replace(/\s+/g, ' ').trim();
+        const words = clean.split(' ').filter(Boolean);
+        if (words.length <= 2 && clean.length <= 16) return clean;
+        const lines = [];
+        let cur = '';
+        for (const w of words) {
+          const next = cur ? `${cur} ${w}` : w;
+          if (next.length > 14 && cur) {
+            lines.push(cur);
+            cur = w;
+            if (lines.length === 1 && words.indexOf(w) < words.length - 1) {
+              continue;
+            }
+          } else {
+            cur = next;
+          }
+        }
+        if (cur) lines.push(cur);
+        if (lines.length > 2) return [lines[0], lines.slice(1).join(' ').slice(0, 14) + '…'];
+        return lines;
+      };
+      const shortOpLabels = opLabels.map(wrapOpLabel);
       const opsInner = document.getElementById('opsChartInner');
-      opsInner.style.width = `${Math.max(100, opLabels.length * 105)}px`;
+      opsInner.style.width = `${Math.max(100, opLabels.length * 138)}px`;
       const opsCtx = document.getElementById('opsChart').getContext('2d');
       if (opsChartInst) opsChartInst.destroy();
       opsChartInst = new Chart(opsCtx, {
         type: 'bar',
         data: {
-          labels: opLabels,
+          labels: shortOpLabels,
           datasets: [
-            { label: 'المتوقع', data: opTargets, backgroundColor: '#008038', borderRadius: 6, maxBarThickness: 34 },
-            { label: 'المنجز الفعلي', data: opAchieved, backgroundColor: '#88C038', borderRadius: 6, maxBarThickness: 34 },
+            { label: 'المتوقع', data: opTargets, backgroundColor: '#008038', borderRadius: 6, maxBarThickness: 48, barPercentage: 0.9, categoryPercentage: 0.78 },
+            { label: 'المنجز الفعلي', data: opAchieved, backgroundColor: '#88C038', borderRadius: 6, maxBarThickness: 48, barPercentage: 0.9, categoryPercentage: 0.78 },
           ]
         },
         options: {
@@ -2203,11 +2257,28 @@
             renderDashboard();
             renderLogsAndMatrix();
           },
-          layout: { padding: { top: 28 } },
-          plugins: { legend: { display: false } },
+          layout: { padding: { top: 30, bottom: 4, left: 6, right: 6 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: (items) => {
+                  const i = items[0] ? items[0].dataIndex : -1;
+                  return i >= 0 ? (opLabels[i] || '') : '';
+                }
+              }
+            }
+          },
           scales: {
-            x: { ticks: { font: { family: 'Cairo', size: 11, weight: 'bold' } } },
-            y: { beginAtZero: true }
+            x: {
+              ticks: {
+                autoSkip: false,
+                maxRotation: 0,
+                minRotation: 0,
+                font: { family: 'Cairo', size: 11, weight: 'bold' }
+              }
+            },
+            y: { beginAtZero: true, grace: '15%' }
           }
         }
       });
@@ -2491,6 +2562,7 @@
       const swf = document.getElementById('subWeekFilter'); if (swf) swf.value = 'ALL';
       const df = document.getElementById('dayFilterInput'); if (df) df.value = '';
       document.getElementById('matrixSearch').value = '';
+      if (typeof activeAlertFilter !== 'undefined') activeAlertFilter = 'ALL';
       if (typeof syncMonthDayFilterUI === 'function') syncMonthDayFilterUI();
       renderAll();
       showToast('تمت إعادة ضبط الفلاتر لعرض جميع الإجماليات');
@@ -3551,6 +3623,8 @@
       return alerts.filter(a => !state.dismissedAlerts.includes(a.id));
     }
 
+    let activeAlertFilter = 'ALL';
+
     function renderAlertsPage() {
       const alerts = computeAlerts();
       const count = alerts.length;
@@ -3571,14 +3645,28 @@
           : 'text-[11px] font-bold px-3 py-1.5 rounded-xl bg-gray-100 text-gray-600';
       }
 
+      // Highlight active alert filter card
+      document.querySelectorAll('.alert-filter-card').forEach(btn => {
+        const type = btn.dataset.alertFilter;
+        const isActive = activeAlertFilter === type;
+        btn.classList.toggle('ring-2', isActive);
+        btn.classList.toggle('ring-offset-2', isActive);
+        btn.classList.toggle('ring-brand-dark', isActive);
+        btn.classList.toggle('shadow-md', isActive);
+        btn.classList.toggle('opacity-55', activeAlertFilter !== 'ALL' && !isActive);
+      });
+
+      const shownAlerts = activeAlertFilter === 'ALL' ? alerts : alerts.filter(a => a.type === activeAlertFilter);
       const container = document.getElementById('alertsListContainer');
       if (!container) return;
-      if (!alerts.length) {
-        container.innerHTML = '<div class="bg-white rounded-2xl border border-emerald-100 p-8 text-center text-sm font-bold text-gray-500">لا توجد تنبيهات نشطة حالياً ✓</div>';
+      if (!shownAlerts.length) {
+        container.innerHTML = activeAlertFilter === 'ALL'
+          ? '<div class="bg-white rounded-2xl border border-emerald-100 p-8 text-center text-sm font-bold text-gray-500">لا توجد تنبيهات نشطة حالياً ✓</div>'
+          : '<div class="bg-white rounded-2xl border border-emerald-100 p-8 text-center text-sm font-bold text-gray-500">لا توجد تنبيهات في هذا التصنيف حالياً — اضغط «إعادة ضبط الفلاتر» لعرض الكل.</div>';
         return;
       }
 
-      container.innerHTML = alerts.map(a => {
+      container.innerHTML = shownAlerts.map(a => {
         const _st = {
           done: ['bg-rose-50 border-rose-200 text-rose-900', 'alert-octagon'],
           upcoming: ['bg-amber-50 border-amber-200 text-amber-900', 'calendar-clock'],
@@ -3616,6 +3704,15 @@
       if (window.lucide) lucide.createIcons();
     }
 
+
+
+    document.getElementById('alertFilterCards')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-alert-filter]');
+      if (!btn) return;
+      const type = btn.dataset.alertFilter;
+      activeAlertFilter = activeAlertFilter === type ? 'ALL' : type;
+      renderAlertsPage();
+    });
 
     document.getElementById('btnRestoreAlerts').addEventListener('click', () => {
       state.dismissedAlerts = [];
@@ -4040,6 +4137,52 @@
     document.getElementById('adminTgtSectorFilter')?.addEventListener('change', renderAdminPanel);
     document.getElementById('adminTgtOpFilter')?.addEventListener('change', renderAdminPanel);
 
+
+    // ── Dark Floating Tooltip for Weeks Column in Operations Summary Table ──
+    (function () {
+      const getTip = () => {
+        let el = document.getElementById('weeksFloatTip');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'weeksFloatTip';
+          el.className = 'fixed z-[9999] hidden pointer-events-none bg-neutral-900/95 text-white rounded-xl px-3.5 py-2.5 shadow-xl text-xs leading-relaxed border border-white/10 max-w-[280px]';
+          el.dir = 'rtl';
+          document.body.appendChild(el);
+        }
+        return el;
+      };
+      const move = (e) => {
+        const tip = getTip();
+        const pad = 14;
+        const tw = tip.offsetWidth || 200;
+        const th = tip.offsetHeight || 80;
+        let x = e.clientX + pad;
+        let y = e.clientY - th - pad;
+        if (x + tw > window.innerWidth - 8) x = e.clientX - tw - pad;
+        if (y < 8) y = e.clientY + pad;
+        tip.style.left = x + 'px';
+        tip.style.top = y + 'px';
+      };
+      document.addEventListener('mouseover', (e) => {
+        const cell = e.target.closest && e.target.closest('td[data-wk-tip]');
+        if (!cell) return;
+        const tip = getTip();
+        tip.innerHTML = decodeURIComponent(cell.dataset.wkTip || '');
+        tip.classList.remove('hidden');
+        move(e);
+      });
+      document.addEventListener('mousemove', (e) => {
+        const tip = document.getElementById('weeksFloatTip');
+        if (tip && !tip.classList.contains('hidden')) move(e);
+      });
+      document.addEventListener('mouseout', (e) => {
+        const cell = e.target.closest && e.target.closest('td[data-wk-tip]');
+        if (!cell) return;
+        const tip = document.getElementById('weeksFloatTip');
+        if (tip && !cell.contains(e.relatedTarget)) tip.classList.add('hidden');
+      });
+    })();
+
     // ── Init ──
     loadState();
     if (!state.cleanupV1) { cleanupLegacyDepts(); saveState(); }
@@ -4051,5 +4194,7 @@
     pullFromCloud(true);
     if (window.lucide) lucide.createIcons();
   </script>
+  <!-- Floating Dark Tooltip for Planned/Actual Week Dates -->
+  <div id="weeksFloatTip" class="fixed z-[9999] hidden pointer-events-none bg-neutral-900/95 text-white rounded-xl px-3.5 py-2.5 shadow-xl text-xs leading-relaxed border border-white/10 max-w-[280px]" dir="rtl"></div>
 </body>
 </html>
