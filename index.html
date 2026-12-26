@@ -1912,10 +1912,11 @@
       }
       return sum;
     }
-    // Sector progress = actual ÷ expected, counted ONLY over the operations registered for that sector
+    // Sector progress = actual ÷ expected, including operations logged with ACTUAL ONLY (no plan/target)
     function getSectorStats(sector, ops, weekId) {
       const m = state.sectorTargets[sector] || {};
       const byId = new Map(ops.map(o => [o.id, o]));
+      const seen = new Set();
       let exp = 0, act = 0;
       const items = [];
       Object.keys(m).forEach(k => {
@@ -1925,7 +1926,23 @@
         if (!op || t <= 0) return;
         const a = actualForCycleWeek(sector, opId, cycle, weekId);
         exp += t; act += a;
+        seen.add(`${opId}__c${String(cycle || '1')}`);
         items.push({ op, cycle, target: t, actual: a });
+      });
+      // Also include any operation that has ACTUAL logged in this sector even WITHOUT a plan/target!
+      state.logs.forEach(l => {
+        if (l.sector !== sector) return;
+        if (!weekInScope(l.weekId, weekId)) return;
+        const op = byId.get(l.opId);
+        if (!op) return;
+        const cyc = String(l.cycle || '1');
+        const sk = `${op.id}__c${cyc}`;
+        if (seen.has(sk)) return;
+        const a = actualForCycleWeek(sector, op.id, cyc, weekId);
+        if (a <= 0) return;
+        seen.add(sk);
+        act += a;
+        items.push({ op, cycle: cyc, target: 0, actual: a });
       });
       return { exp, act, items };
     }
@@ -1940,6 +1957,7 @@
     }
     function statusBadge(target, achieved) {
       if (target > 0 && achieved >= target) return '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-brand-dark">مكتمل</span>';
+      if (target === 0 && achieved > 0) return '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900">فعلي بدون خطة</span>';
       if (achieved > 0) return '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-lime-100 text-lime-800">جاري التنفيذ</span>';
       return '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-100 text-gray-600">لم يبدأ</span>';
     }
@@ -1973,7 +1991,7 @@
         tExp += r.exp; tAct += r.act;
         const chips = r.items.map(it => {
           const isCyc = Array.isArray(state.cycleEnabledOps) && state.cycleEnabledOps.includes(it.op.id);
-          return `<span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 ml-1 mb-1">${it.op.name}${isCyc ? ' (' + cycleLabel(it.cycle) + ')' : ''}: ${fmtN(it.actual)}/${fmtN(it.target)}</span>`;
+          return `<span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 ml-1 mb-1">${it.op.name}${isCyc ? ' (' + cycleLabel(it.cycle) + ')' : ''}: ${fmtN(it.actual)}/${it.target > 0 ? fmtN(it.target) : 'بدون خطة'}</span>`;
         }).join('');
         return `<tr class="${i % 2 ? 'bg-brand-mint/35' : 'bg-white'} hover:bg-brand-mint/50 transition">
           <td class="px-3 sm:px-4 py-3 font-bold text-gray-500">${i + 1}</td>
@@ -3539,7 +3557,7 @@
             alerts.push({
               id: `done__${sec}__${rawKey}`,
               type: 'done',
-              title: `مكتملة 100% — قطاع ${sec}${cycTxt}`,
+              category: 'sector', dept: opObj.dept || '', title: `مكتملة 100% — قطاع ${sec}${cycTxt}`,
               desc: `${opName}${unit ? ' (' + unit + ')' : ''}${wkTxt}: ${act.toLocaleString('en-US')} / ${exp.toLocaleString('en-US')} (${pct.toFixed(1)}%). ${isCyc ? 'يُنصح ببدء الدورة التالية أو مراجعة الأدمن.' : 'تم إغلاق المتوقع.'}`,
               sec, opId, cycle
             });
@@ -3547,7 +3565,7 @@
             alerts.push({
               id: `near__${sec}__${rawKey}`,
               type: 'near',
-              title: `قاربت على الانتهاء (${pct.toFixed(1)}%) — قطاع ${sec}${cycTxt}`,
+              category: 'sector', dept: opObj.dept || '', title: `قاربت على الانتهاء (${pct.toFixed(1)}%) — قطاع ${sec}${cycTxt}`,
               desc: `${opName}${wkTxt}: المنجز ${act.toLocaleString('en-US')} من ${exp.toLocaleString('en-US')} (المتبقي ${(exp - act).toLocaleString('en-US')} ${unit}).`,
               sec, opId, cycle
             });
@@ -3556,7 +3574,7 @@
             alerts.push({
               id: `active__${sec}__${rawKey}`,
               type: 'active',
-              title: `جاري التنفيذ (${pct.toFixed(1)}%) — قطاع ${sec}${cycTxt}`,
+              category: 'sector', dept: opObj.dept || '', title: `جاري التنفيذ (${pct.toFixed(1)}%) — قطاع ${sec}${cycTxt}`,
               desc: `${opName}${wkTxt} • أسابيع العمل: ${workedWks || '—'} • المنجز ${act.toLocaleString('en-US')} من ${exp.toLocaleString('en-US')} (المتبقي ${(exp - act).toLocaleString('en-US')} ${unit}).`,
               sec, opId, cycle
             });
@@ -3567,7 +3585,7 @@
             alerts.push({
               id: `plan__${sec}__${rawKey}`,
               type: 'upcoming',
-              title: `${statusTxt} — قطاع ${sec}${cycTxt}`,
+              category: 'sector', dept: opObj.dept || '', title: `${statusTxt} — قطاع ${sec}${cycTxt}`,
               desc: `${opName}${unit ? ' (' + unit + ')' : ''}${wkTxt} — المتوقع: ${exp.toLocaleString('en-US')}.`,
               sec, opId, cycle
             });
@@ -3584,12 +3602,33 @@
         const actTotal = getActualFor(SECTORS, fp.opId);
         if (actTotal === 0 && fp.fromDate && !(fp.fromDate === '2026-11-01' && fp.toDate === '2027-10-31')) {
           if (todayStr > fp.toDate) {
-            alerts.push({ id: `fplate__${fp.opId}`, type: 'upcoming', title: `فات موعد خطة المزرعة — ${opName}`, desc: `الفترة المخططة: من ${fp.fromDate} إلى ${fp.toDate} • المتوقع: ${Number(fp.target).toLocaleString('en-US')} • لم يُسجل فعلي بعد.` });
+            alerts.push({ id: `fplate__${fp.opId}`, category: 'op', opId: fp.opId, dept: opObj?.dept || '', type: 'upcoming', title: `فات موعد خطة المزرعة — ${opName}`, desc: `الفترة المخططة: من ${fp.fromDate} إلى ${fp.toDate} • المتوقع: ${Number(fp.target).toLocaleString('en-US')} • لم يُسجل فعلي بعد.` });
           } else if (todayStr >= fp.fromDate) {
-            alerts.push({ id: `fpnow__${fp.opId}`, type: 'upcoming', title: `حان موعد بدء عملية (خطة المزرعة) — ${opName}`, desc: `الفترة المخططة: من ${fp.fromDate} إلى ${fp.toDate} • المتوقع: ${Number(fp.target).toLocaleString('en-US')}.` });
+            alerts.push({ id: `fpnow__${fp.opId}`, category: 'op', opId: fp.opId, dept: opObj?.dept || '', type: 'upcoming', title: `حان موعد بدء عملية (خطة المزرعة) — ${opName}`, desc: `الفترة المخططة: من ${fp.fromDate} إلى ${fp.toDate} • المتوقع: ${Number(fp.target).toLocaleString('en-US')}.` });
           } else if (in7 >= fp.fromDate) {
-            alerts.push({ id: `fpsoon__${fp.opId}`, type: 'upcoming', title: `قرب موعد بدء عملية — ${opName}`, desc: `تبدأ في ${fp.fromDate} وحتى ${fp.toDate} • المتوقع: ${Number(fp.target).toLocaleString('en-US')}.` });
+            alerts.push({ id: `fpsoon__${fp.opId}`, category: 'op', opId: fp.opId, dept: opObj?.dept || '', type: 'upcoming', title: `قرب موعد بدء عملية — ${opName}`, desc: `تبدأ في ${fp.fromDate} وحتى ${fp.toDate} • المتوقع: ${Number(fp.target).toLocaleString('en-US')}.` });
           }
+        }
+      });
+
+      // 4b. Operation-level status alerts (summary per operation across all sectors)
+      state.ops.forEach(opObj => {
+        const opName = opObj.name;
+        const unit = opObj.unit || '';
+        const secTgt = SECTORS.reduce((acc, s) => acc + getTargetFor(s, opObj.id), 0);
+        const fpNum = Number(String(state.farmPlans[opObj.id]?.target ?? 0).replace(/,/g, '')) || 0;
+        const exp = secTgt > 0 ? secTgt : fpNum;
+        const act = getActualFor(SECTORS, opObj.id, null);
+        if (exp <= 0 && act <= 0) return;
+        const pct = exp > 0 ? (act / exp) * 100 : 0;
+        if (exp > 0 && act >= exp) {
+          alerts.push({ id: `opdone__${opObj.id}`, category: 'op', opId: opObj.id, dept: opObj.dept || '', type: 'done', title: `عملية مكتملة 100% — ${opName}`, desc: `إجمالي المنجز: ${act.toLocaleString('en-US')} / ${exp.toLocaleString('en-US')} ${unit} (${pct.toFixed(1)}%).` });
+        } else if (exp > 0 && pct >= 85) {
+          alerts.push({ id: `opnear__${opObj.id}`, category: 'op', opId: opObj.id, dept: opObj.dept || '', type: 'near', title: `عملية قاربت على الانتهاء (${pct.toFixed(1)}%) — ${opName}`, desc: `المنجز: ${act.toLocaleString('en-US')} من ${exp.toLocaleString('en-US')} ${unit} (المتبقي ${(exp - act).toLocaleString('en-US')}).` });
+        } else if (act > 0) {
+          alerts.push({ id: `opact__${opObj.id}`, category: 'op', opId: opObj.id, dept: opObj.dept || '', type: 'active', title: exp > 0 ? `عملية جارية (${pct.toFixed(1)}%) — ${opName}` : `عملية مسجّلة بدون خطة — ${opName}`, desc: exp > 0 ? `المنجز: ${act.toLocaleString('en-US')} من ${exp.toLocaleString('en-US')} ${unit}.` : `المنجز الفعلي المسجّل: ${act.toLocaleString('en-US')} ${unit} (بدون متوقع مسجّل).` });
+        } else if (exp > 0) {
+          alerts.push({ id: `opup__${opObj.id}`, category: 'op', opId: opObj.id, dept: opObj.dept || '', type: 'upcoming', title: `عملية لم تبدأ بعد — ${opName}`, desc: `المتوقع الكلي للعملية: ${exp.toLocaleString('en-US')} ${unit}.` });
         }
       });
 
@@ -3614,6 +3653,10 @@
         const span = g.weeks.length > 1 ? `${first.label} ← ${last.label} (${g.weeks.length} أسابيع)` : `${first.label} (${first.from})`;
         alerts.push({
           id: `timing__${key}`,
+          category: 'sector',
+          sec: g.sector,
+          opId: g.op.id,
+          dept: g.op.dept || '',
           type: 'timing',
           title: `${g.status === 'early' ? 'تسجيل قبل الموعد المخطط' : 'تسجيل بعد الموعد المخطط'} — قطاع ${g.sector}`,
           desc: `${g.op.name} • سُجّل في ${span} والمفروض في الفترة: ${g.window || '—'} • الفعلي: ${g.total.toLocaleString('en-US')} • ✔ محتسب كإنجاز فعلي (ليس «لم يبدأ»).`
@@ -3626,7 +3669,21 @@
     let activeAlertFilter = 'ALL';
 
     function renderAlertsPage() {
-      const alerts = computeAlerts();
+      const allAlerts = computeAlerts();
+      const { dept: fDept, sector: fSec, opId: fOp } = getFilters();
+      // Filter alerts by the active header filters (Department, Sector, Operation)
+      const alerts = allAlerts.filter(a => {
+        if (fDept !== 'ALL' && a.dept && a.dept !== fDept) return false;
+        if (fOp !== 'ALL' && a.opId && a.opId !== fOp) return false;
+        if (fSec !== 'ALL') {
+          if (a.category === 'sector' && a.sec !== fSec) return false;
+          if (a.category === 'op' && a.opId) {
+            const hasSec = getTargetFor(fSec, a.opId) > 0 || getActualFor([fSec], a.opId, null) > 0;
+            if (!hasSec) return false;
+          }
+        }
+        return true;
+      });
       const count = alerts.length;
       const badge2 = document.getElementById('alertsTabBadge');
       if (badge2) { badge2.textContent = count; badge2.classList.toggle('hidden', count === 0); }
@@ -3666,7 +3723,7 @@
         return;
       }
 
-      container.innerHTML = shownAlerts.map(a => {
+      const renderAlertCard = (a) => {
         const _st = {
           done: ['bg-rose-50 border-rose-200 text-rose-900', 'alert-octagon'],
           upcoming: ['bg-amber-50 border-amber-200 text-amber-900', 'calendar-clock'],
@@ -3689,7 +3746,36 @@
               : `<span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-white/70">للعرض فقط</span>`}
           </div>
         `;
-      }).join('');
+      };
+
+      const opAlerts = shownAlerts.filter(a => a.category === 'op');
+      const secAlerts = shownAlerts.filter(a => a.category !== 'op');
+      const parts = [];
+      if (opAlerts.length) {
+        parts.push(`
+          <div class="space-y-2.5">
+            <div class="flex items-center gap-2 px-1 pt-1">
+              <i data-lucide="clipboard-check" class="w-4 h-4 text-brand-green"></i>
+              <h3 class="text-sm font-extrabold text-brand-dark">تنبيهات العمليات</h3>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-brand-dark text-[11px] font-extrabold">${opAlerts.length}</span>
+            </div>
+            <div class="space-y-2.5">${opAlerts.map(renderAlertCard).join('')}</div>
+          </div>
+        `);
+      }
+      if (secAlerts.length) {
+        parts.push(`
+          <div class="space-y-2.5 ${opAlerts.length ? 'pt-3 border-t border-emerald-100' : ''}">
+            <div class="flex items-center gap-2 px-1 pt-1">
+              <i data-lucide="map-pin" class="w-4 h-4 text-brand-green"></i>
+              <h3 class="text-sm font-extrabold text-brand-dark">تنبيهات القطاعات</h3>
+              <span class="px-2 py-0.5 rounded-full bg-lime-100 text-brand-dark text-[11px] font-extrabold">${secAlerts.length}</span>
+            </div>
+            <div class="space-y-2.5">${secAlerts.map(renderAlertCard).join('')}</div>
+          </div>
+        `);
+      }
+      container.innerHTML = parts.join('');
 
       container.querySelectorAll('button[data-dismiss-alert]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -4182,6 +4268,7 @@
         if (tip && !cell.contains(e.relatedTarget)) tip.classList.add('hidden');
       });
     })();
+
 
     // ── Init ──
     loadState();
